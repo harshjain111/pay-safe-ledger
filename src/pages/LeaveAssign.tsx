@@ -5,6 +5,7 @@ import { Check, X, ShieldAlert, UserPlus, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/anyClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { LeaveSectionNav } from '@/components/leave/LeaveOverview';
 import { EmptyState } from '@/components/layout/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -100,6 +101,8 @@ export default function LeaveAssign() {
       <PageHeader title="Leave Assign" description="Grant leave types to employees (bulk).">
         <Button onClick={openModal} disabled={selected.size === 0} className="gap-1.5"><UserPlus className="h-4 w-4" /><span className="hidden sm:inline">Bulk Assign</span> ({selected.size})</Button>
       </PageHeader>
+
+      <LeaveSectionNav />
 
       <FilterBar
         filters={<ScopeFilters staff={staff} value={scope} onChange={setScope} />}

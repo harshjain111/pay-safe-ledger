@@ -8,6 +8,9 @@ import { Button } from '@/components/ui/button';
 import { PageHeader, DataTable, EmptyState, InlineNote, type DataTableColumn } from '@/components/patterns';
 import { ScopeFilters, scopeMatches, EMPTY_SCOPE, type StaffScope } from '@/components/common/ScopeFilters';
 import { LeaveApprovalDialog } from '@/components/leave/LeaveApprovalDialog';
+import { LeaveSectionNav, LeaveKpis } from '@/components/leave/LeaveOverview';
+import { Chip } from '@/components/dashboards/Kpi';
+import { LEAVE_TYPE_CONFIG } from '@/types/leave';
 import { StatusTabs, DEFAULT_STATUS_TABS } from '@/components/ui/status-tabs';
 import type { LeaveRecord, LeaveStatus } from '@/types/leave';
 import { groupLeaveRequests, type LeaveRequestGroup } from '@/lib/leave-requests';
@@ -90,18 +93,31 @@ export default function LeaveApprovals() {
   const pendingCount = rows.filter((r) => r.status === 'pending').length;
 
   const statusBadge = (s: LeaveStatus) =>
-    s === 'approved' ? <Badge>Approved</Badge>
-      : s === 'rejected' ? <Badge variant="destructive">Rejected</Badge>
-        : <Badge variant="outline">Pending</Badge>;
+    s === 'approved' ? <Chip tone="green">Approved</Chip>
+      : s === 'rejected' ? <Chip tone="red">Rejected</Chip>
+        : <Chip tone="lime">Pending</Chip>;
 
   const columns: DataTableColumn<Row>[] = [
     {
       key: 'staff', header: 'Employee',
       render: (r) => (
-        <div className="min-w-0">
-          <div className="truncate font-medium">{r.staffName}</div>
-          <div className="truncate text-xs text-muted-foreground">{r.employeeCode}</div>
+        <div className="flex min-w-0 items-center gap-2.5 py-1">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--tile-green))] text-[11px] font-bold text-[hsl(var(--tile-green-ink))]">
+            {r.staffName.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')}
+          </span>
+          <div className="min-w-0">
+            <div className="truncate font-semibold">{r.staffName}</div>
+            <div className="truncate text-xs text-muted-foreground">{r.employeeCode}</div>
+          </div>
         </div>
+      ),
+    },
+    {
+      key: 'type', header: 'Type',
+      render: (r) => (
+        <Chip tone={r.leave_type === 'paid' ? 'green' : r.leave_type === 'unpaid' ? 'amber' : r.leave_type === 'penalty' ? 'red' : 'blue'}>
+          {LEAVE_TYPE_CONFIG[r.leave_type]?.label ?? r.leave_type}
+        </Chip>
       ),
     },
     {
@@ -123,8 +139,7 @@ export default function LeaveApprovals() {
         r.status === 'pending' && canApprove ? (
           <Button
             size="sm"
-            variant="outline"
-            className="h-7 gap-1.5 px-2 text-xs whitespace-nowrap"
+            className="h-8 gap-1.5 px-3 text-xs whitespace-nowrap"
             onClick={() => setSelected(r)}
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
@@ -149,6 +164,9 @@ export default function LeaveApprovals() {
           ) : undefined
         }
       />
+
+      <LeaveSectionNav />
+      <LeaveKpis />
 
       {!canApprove && (
         <InlineNote>

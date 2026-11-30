@@ -185,11 +185,11 @@ export function DataTable<T>({
     <div className={cn('space-y-3', className)}>
       {toolbar}
 
-      <div className="rounded-xl border border-border overflow-hidden bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-card">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="bg-secondary/60 hover:bg-secondary/60">
+              <TableRow className="bg-muted/60 hover:bg-muted/60">
                 {columns.map((col) => {
                   const active = sort?.columnId === col.id;
                   return (

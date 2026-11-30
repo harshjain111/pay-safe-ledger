@@ -39,7 +39,7 @@ export function StatusTabs({ value, onValueChange, tabs, className }: StatusTabs
           >
             {t.label}
             {typeof t.count === 'number' && t.count > 0 && (
-              <span className="rounded-full bg-muted px-1.5 text-[10px] font-semibold text-muted-foreground">
+              <span className="rounded-full bg-black/5 px-1.5 text-[10px] font-semibold tabular-nums dark:bg-white/10">
                 {t.count}
               </span>
             )}

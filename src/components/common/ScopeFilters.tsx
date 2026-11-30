@@ -75,7 +75,7 @@ export function ScopeFilters({
   return (
     <>
       <Select value={value.department} onValueChange={(v) => onChange({ ...value, department: v })}>
-        <SelectTrigger className="h-9 w-full sm:w-44"><SelectValue placeholder="All departments" /></SelectTrigger>
+        <SelectTrigger className="h-10 w-full rounded-full sm:w-44"><SelectValue placeholder="All departments" /></SelectTrigger>
         <SelectContent>
           <SelectItem value={SCOPE_ALL}>All departments</SelectItem>
           <SelectItem value={SCOPE_NONE}>— No department —</SelectItem>
@@ -84,7 +84,7 @@ export function ScopeFilters({
       </Select>
 
       <Select value={value.outletId} onValueChange={(v) => onChange({ ...value, outletId: v })}>
-        <SelectTrigger className="h-9 w-full sm:w-40"><SelectValue placeholder="All outlets" /></SelectTrigger>
+        <SelectTrigger className="h-10 w-full rounded-full sm:w-40"><SelectValue placeholder="All outlets" /></SelectTrigger>
         <SelectContent>
           <SelectItem value={SCOPE_ALL}>All outlets</SelectItem>
           <SelectItem value={SCOPE_NONE}>— No outlet —</SelectItem>
@@ -93,7 +93,7 @@ export function ScopeFilters({
       </Select>
 
       {showClear && isScopeActive(value) && (
-        <Button variant="ghost" size="sm" className="h-9" onClick={() => onChange(EMPTY_SCOPE)}>
+        <Button variant="ghost" size="sm" className="h-10" onClick={() => onChange(EMPTY_SCOPE)}>
           Clear filters
         </Button>
       )}

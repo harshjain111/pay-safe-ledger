@@ -5,6 +5,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { fetchAllPages } from '@/lib/fetch-all-pages';
 import { useAuth } from '@/contexts/AuthContext';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { HeroKpi, KpiCard } from '@/components/dashboards/Kpi';
+import { LeaveSectionNav } from '@/components/leave/LeaveOverview';
 import { ExportButton } from '@/components/common/ExportButton';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -305,6 +307,8 @@ export default function LeaveRecords() {
         </div>
       </PageHeader>
 
+      {!isStaff && <LeaveSectionNav />}
+
       {/* Absence-focused summary (management) */}
       {view === 'absences' && (
         <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
@@ -329,69 +333,45 @@ export default function LeaveRecords() {
 
       {view === 'leaves' && (
       <>
-      {/* Summary tiles */}
-      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        <Card
-          className={cn('cursor-pointer transition hover:shadow-md hover:border-primary/50', selectedStatus === 'approved' && 'ring-2 ring-primary')}
+      {/* Summary tiles (click to filter the list) */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <HeroKpi
+          className="col-span-2 lg:col-span-1"
+          icon={Calendar}
+          label={isStaff ? 'My leaves' : 'Approved leaves'}
+          value={approvedCount}
+          chip="this month"
           onClick={() => setSelectedStatus('approved')}
-        >
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5" />
-              {isStaff ? 'My Leaves' : 'Total Leaves'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{approvedCount}</div>
-            <p className="text-xs text-muted-foreground mt-0.5">This month</p>
-          </CardContent>
-        </Card>
-
+          active={selectedStatus === 'approved'}
+        />
         {!isStaff && (
-          <Card className="cursor-pointer transition hover:shadow-md hover:border-destructive/50" onClick={() => setSelectedStatus('approved')}>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                <CalendarX className="h-3.5 w-3.5" />
-                Unpaid / Penalty
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-destructive">{unpaidPenaltyCount}</div>
-              <p className="text-xs text-muted-foreground mt-0.5">With salary impact</p>
-            </CardContent>
-          </Card>
+          <KpiCard
+            icon={CalendarX}
+            label="Unpaid / penalty"
+            value={unpaidPenaltyCount}
+            chip="with salary impact"
+            chipTone="red"
+            valueClassName={unpaidPenaltyCount > 0 ? 'text-destructive' : undefined}
+            onClick={() => setSelectedStatus('approved')}
+          />
         )}
-
-        <Card className="cursor-pointer transition hover:shadow-md" onClick={() => setSelectedStatus('approved')}>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <CalendarMinus className="h-3.5 w-3.5" />
-              {isStaff ? 'Salary Impact' : 'Deduction Days'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalDeductionDays}</div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {isStaff ? `${totalDeductionDays} day${totalDeductionDays !== 1 ? 's' : ''} deducted` : 'Total days'}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card
-          className={cn('cursor-pointer transition hover:shadow-md', selectedStatus === 'pending' && 'ring-2 ring-warning', pendingCount > 0 && 'border-warning/50')}
+        <KpiCard
+          icon={CalendarMinus}
+          label={isStaff ? 'Salary impact' : 'Deduction days'}
+          value={totalDeductionDays}
+          chip={isStaff ? `${totalDeductionDays} day${totalDeductionDays !== 1 ? 's' : ''} deducted` : 'total days'}
+          chipTone="amber"
+          onClick={() => setSelectedStatus('approved')}
+        />
+        <KpiCard
+          icon={Clock}
+          label={isStaff ? 'Awaiting approval' : 'Pending review'}
+          value={pendingCount}
+          chip={isStaff ? 'waiting' : pendingCount > 0 ? 'need action' : 'all clear'}
+          chipTone={pendingCount > 0 ? 'lime' : 'grey'}
           onClick={() => setSelectedStatus('pending')}
-        >
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5" />
-              {isStaff ? 'Awaiting Approval' : 'Pending Review'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className={cn('text-2xl font-bold', pendingCount > 0 && 'text-warning')}>{pendingCount}</div>
-            <p className="text-xs text-muted-foreground mt-0.5">{isStaff ? 'Waiting' : 'Need action'}</p>
-          </CardContent>
-        </Card>
+          active={selectedStatus === 'pending'}
+        />
       </div>
 
       {/* Per-type leave balances for the staff in scope */}

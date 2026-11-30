@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StatusTabs } from '@/components/ui/status-tabs';
+import { PayrollSectionNav } from '@/components/payroll/PayrollSectionNav';
+import { HeroKpi, KpiCard, compactINR } from '@/components/dashboards/Kpi';
 import { useNavigate } from 'react-router-dom';
 import { format, getDaysInMonth, parseISO, subMonths } from 'date-fns';
 import {
-  Calculator, Eye, FileText, Inbox, Lock, LockOpen, Pencil, User, Wallet,
+  Calculator, Eye, FileText, HandCoins, Inbox, Lock, LockOpen, Pencil, TrendingDown, TrendingUp, User, Wallet,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchActiveMaster } from '@/lib/masters-cache';
@@ -280,6 +282,20 @@ export default function ProcessPayroll() {
     paid: rows.filter((r) => r.status === 'paid').length,
   };
 
+  const payTotals = rows.reduce(
+    (t, r) => ({
+      net: t.net + num(r, 'netPayable', 'balance_payable'),
+      earned: t.earned + num(r, 'grossSalary', 'net_salary'),
+      deductions:
+        t.deductions +
+        num(r, 'leaveDeduction', 'leave_deduction') + num(r, 'absentDeduction', 'absent_deduction') +
+        num(r, 'disciplineFine', 'discipline_fine') + num(r, 'pfEmployee', 'pf_employee') +
+        num(r, 'esiEmployee', 'esi_employee') + num(r, 'ptAmount', 'pt_amount'),
+      advances: t.advances + num(r, 'advanceToAdjust', 'advances_adjusted') + num(r, 'loanEmiTotal', 'loan_emi_total'),
+    }),
+    { net: 0, earned: 0, deductions: 0, advances: 0 },
+  );
+
   const selectedRows = rows.filter((r) => selected.has(r.staff.id) && r.status === 'pending' && r.calc);
   const selectedNetTotal = selectedRows.reduce((sum, r) => sum + (r.calc?.netPayable ?? 0), 0);
 
@@ -541,6 +557,27 @@ export default function ProcessPayroll() {
           </>
         }
       />
+
+      <PayrollSectionNav />
+
+      {applied && rows.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <HeroKpi
+            className="col-span-2 lg:col-span-1"
+            icon={Wallet}
+            label={`Net payable · ${monthLabel}`}
+            value={compactINR(payTotals.net)}
+            chip={`${rows.length} employee${rows.length === 1 ? '' : 's'}`}
+            loading={stillComputing && payTotals.net === 0}
+          />
+          <KpiCard icon={TrendingUp} label="Earned" value={compactINR(payTotals.earned)} chip="gross for the month" loading={stillComputing && payTotals.earned === 0} />
+          <KpiCard icon={TrendingDown} label="Deductions" value={compactINR(payTotals.deductions)} chip="leave, absence, fines, PF, ESI, PT" chipTone="amber" loading={stillComputing && payTotals.earned === 0} />
+          <KpiCard icon={HandCoins} label="Advances recovered" value={compactINR(payTotals.advances)} chip="advances + loan EMIs" chipTone="blue" loading={stillComputing && payTotals.earned === 0} />
+        </div>
+      )}
+      {stillComputing && applied && rows.length > 0 && (
+        <Progress value={(loadedCount / Math.max(1, rows.filter((r) => !r.stored).length)) * 100} className="h-1.5" />
+      )}
 
       {applied && month && (
         <PayrollDataIntegrityBanner

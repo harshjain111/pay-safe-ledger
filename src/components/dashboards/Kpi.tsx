@@ -11,7 +11,14 @@ export function compactINR(n: number) {
   return `₹${Math.round(n).toLocaleString('en-IN')}`;
 }
 
-function Wrap({ href, children }: { href?: string; children: ReactNode }) {
+function Wrap({ href, onClick, children }: { href?: string; onClick?: () => void; children: ReactNode }) {
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className="block h-full w-full rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {children}
+      </button>
+    );
+  }
   return href ? (
     <Link to={href} className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       {children}
@@ -48,6 +55,9 @@ export function KpiCard({
   chip,
   chipTone = 'green',
   href,
+  onClick,
+  active,
+  valueClassName,
   loading,
 }: {
   icon: LucideIcon;
@@ -56,14 +66,20 @@ export function KpiCard({
   chip?: ReactNode;
   chipTone?: ChipTone;
   href?: string;
+  /** Makes the card a button (e.g. to filter the list below). */
+  onClick?: () => void;
+  /** Selected state when the card acts as a filter. */
+  active?: boolean;
+  valueClassName?: string;
   loading?: boolean;
 }) {
   return (
-    <Wrap href={href}>
+    <Wrap href={href} onClick={onClick}>
       <div
         className={cn(
           'h-full rounded-2xl border border-border/60 bg-card p-5 shadow-card transition sm:p-6',
-          href && 'hover:-translate-y-0.5 hover:shadow-card-hover',
+          (href || onClick) && 'hover:-translate-y-0.5 hover:shadow-card-hover',
+          active && 'ring-2 ring-primary',
         )}
       >
         <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
@@ -72,7 +88,7 @@ export function KpiCard({
         {loading ? (
           <span className="mt-3 block h-12 w-20 animate-pulse rounded-lg bg-muted" />
         ) : (
-          <p className="mt-2 truncate text-4xl font-extrabold tabular-nums tracking-tight text-foreground sm:text-5xl">{value}</p>
+          <p className={cn('mt-2 truncate text-4xl font-extrabold tabular-nums tracking-tight text-foreground sm:text-5xl', valueClassName)}>{value}</p>
         )}
         {chip != null && !loading && <Chip tone={chipTone} className="mt-4">{chip}</Chip>}
       </div>
@@ -88,6 +104,8 @@ export function HeroKpi({
   of,
   chip,
   href,
+  onClick,
+  active,
   loading,
   className,
 }: {
@@ -97,11 +115,13 @@ export function HeroKpi({
   of?: ReactNode;
   chip?: ReactNode;
   href?: string;
+  onClick?: () => void;
+  active?: boolean;
   loading?: boolean;
   className?: string;
 }) {
   const body = (
-    <div className={cn('hero-card h-full rounded-2xl p-5 shadow-card transition sm:p-6', href && 'hover:-translate-y-0.5')}>
+    <div className={cn('hero-card h-full rounded-2xl p-5 shadow-card transition sm:p-6', (href || onClick) && 'hover:-translate-y-0.5', active && 'ring-2 ring-lime ring-offset-2 ring-offset-background')}>
       <div className="flex items-center gap-2 text-sm font-medium text-white/85">
         <Icon className="h-5 w-5" /> {label}
       </div>
@@ -120,7 +140,7 @@ export function HeroKpi({
       )}
     </div>
   );
-  return <div className={className}><Wrap href={href}>{body}</Wrap></div>;
+  return <div className={className}><Wrap href={href} onClick={onClick}>{body}</Wrap></div>;
 }
 
 /** Big page title with subtitle and actions on the right. */

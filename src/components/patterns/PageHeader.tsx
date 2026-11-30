@@ -23,14 +23,18 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn('flex flex-wrap items-start gap-3', className)}>
+    <div className={cn('flex flex-wrap items-end gap-3', className)}>
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight">
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
           {title}
-          {count != null && <span className="ml-1.5 font-semibold text-primary">({count})</span>}
+          {count != null && (
+            <span className="ml-3 inline-flex translate-y-[-3px] items-center rounded-full bg-[hsl(var(--tile-green))] px-3 py-0.5 align-middle text-base font-bold tabular-nums text-[hsl(var(--tile-green-ink))]">
+              {count}
+            </span>
+          )}
         </h1>
         {description && (
-          <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         )}
       </div>
       {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}

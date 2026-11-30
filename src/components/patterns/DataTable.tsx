@@ -200,19 +200,19 @@ export function DataTable<T>({
     tone === 'positive' ? 'bg-success/10 text-success' : tone === 'negative' ? 'bg-destructive/10 text-destructive' : '';
 
   if (!loading && total === 0 && empty) {
-    return <div className={cn('rounded-xl border bg-card', className)}>{empty}</div>;
+    return <div className={cn('rounded-2xl border border-border/60 bg-card shadow-card', className)}>{empty}</div>;
   }
 
   return (
-    <div className={cn('rounded-xl border bg-card', className)}>
+    <div className={cn('overflow-hidden rounded-2xl border border-border/60 bg-card shadow-card', className)}>
       {/* The table scrolls horizontally inside its OWN container. */}
       <div ref={attachScrollRef} className="overflow-x-auto" data-testid="datatable-scroll">
         <table className="w-full border-collapse text-sm [font-variant-numeric:tabular-nums]">
           <thead>
-            <tr className="border-b bg-secondary/40">
+            <tr className="border-b border-border/60 bg-muted/60">
               {selectable && (
                 <th
-                  className="bg-secondary px-2 py-1.5"
+                  className="bg-muted/60 px-2 py-2"
                   style={{ position: 'sticky', left: 0, zIndex: 3, width: CHECKBOX_COL_WIDTH, minWidth: CHECKBOX_COL_WIDTH }}
                 >
                   <Checkbox checked={allPageSelected} onCheckedChange={toggleAllPage} aria-label="Select page" />

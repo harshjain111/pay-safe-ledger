@@ -186,7 +186,7 @@ describe('PageHeader (pattern 1)', () => {
     expect(screen.getByRole('heading', { name: /Finalized Payroll/ })).toBeInTheDocument();
     expect(screen.getByText('What this page is for.')).toBeInTheDocument();
     // The count stays part of the heading, not the description.
-    expect(screen.getByRole('heading', { name: /\(3\)/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Finalized Payroll 3' })).toBeInTheDocument();
 
     rerender(<PageHeader title="Finalized Payroll" count={3} />);
     expect(screen.queryByText('What this page is for.')).not.toBeInTheDocument();

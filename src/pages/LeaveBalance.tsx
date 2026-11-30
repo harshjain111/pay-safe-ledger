@@ -5,6 +5,7 @@ import { ShieldAlert, SlidersHorizontal, FileSpreadsheet, Save, Loader2, Scale }
 import { supabase } from '@/integrations/supabase/anyClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { LeaveSectionNav } from '@/components/leave/LeaveOverview';
 import { EmptyState } from '@/components/layout/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -159,6 +160,8 @@ export default function LeaveBalance() {
             </div>
           )}
       </PageHeader>
+
+      <LeaveSectionNav />
 
       <StatusTabs value={view} onValueChange={setView} tabs={[{ value: 'list', label: 'Balances' }, { value: 'sheet', label: 'Bulk Update' }]} />
       <FilterBar

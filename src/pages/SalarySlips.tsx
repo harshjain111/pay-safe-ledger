@@ -14,6 +14,7 @@ import {
   PageHeader, FilterBar, ActionsMenu, DataTable, EmptyState, InlineNote,
   type DataTableColumn,
 } from '@/components/patterns';
+import { PayrollSectionNav } from '@/components/payroll/PayrollSectionNav';
 import { toast } from '@/lib/toast';
 import { toAmount } from '@/lib/utils';
 import {
@@ -184,6 +185,8 @@ export default function SalarySlips() {
           </>
         }
       />
+
+      <PayrollSectionNav />
 
       <div onFocusCapture={loadMasters} onPointerEnter={loadMasters}>
         <FilterBar<Filters>

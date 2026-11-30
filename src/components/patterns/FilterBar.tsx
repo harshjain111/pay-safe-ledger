@@ -45,7 +45,7 @@ export function DateRangeField({
         aria-label="From date"
         value={value.from}
         onChange={(e) => onChange({ ...value, from: e.target.value })}
-        className="h-9 min-w-0 flex-1 basis-[9.5rem] sm:w-[9.5rem] sm:flex-none"
+        className="h-10 min-w-0 flex-1 basis-[9.5rem] rounded-full sm:w-[9.5rem] sm:flex-none"
       />
       <span className="text-muted-foreground">→</span>
       <Input
@@ -53,7 +53,7 @@ export function DateRangeField({
         aria-label="To date"
         value={value.to}
         onChange={(e) => onChange({ ...value, to: e.target.value })}
-        className="h-9 min-w-0 flex-1 basis-[9.5rem] sm:w-[9.5rem] sm:flex-none"
+        className="h-10 min-w-0 flex-1 basis-[9.5rem] rounded-full sm:w-[9.5rem] sm:flex-none"
       />
       {days != null && (
         <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">
@@ -93,7 +93,7 @@ export function FilterBar<F>({
 }) {
   const [draft, setDraft] = useState<F>(initial);
   return (
-    <div className={cn('flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3', className)}>
+    <div className={cn('flex flex-wrap items-center gap-2 rounded-2xl border border-border/60 bg-card p-3 shadow-card sm:p-4', className)}>
       {children(draft, setDraft)}
       <Button onClick={() => onSearch(draft)} className="gap-1.5">
         <Search className="h-4 w-4" /> {searchLabel}

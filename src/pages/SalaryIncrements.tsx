@@ -16,6 +16,7 @@ import {
   PageHeader, FilterBar, ActionsMenu, DataTable, Drawer, RowMenu, EmptyState,
   type DataTableColumn,
 } from '@/components/patterns';
+import { PayrollSectionNav } from '@/components/payroll/PayrollSectionNav';
 import { toast } from '@/lib/toast';
 import { toAmount } from '@/lib/utils';
 import type { Staff } from '@/types/database';
@@ -246,6 +247,8 @@ export default function SalaryIncrements() {
           </>
         }
       />
+
+      <PayrollSectionNav />
 
       <div onFocusCapture={loadMasters} onPointerEnter={loadMasters}>
         <FilterBar<Filters>

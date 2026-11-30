@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { HeroKpi, KpiCard, compactINR } from '@/components/dashboards/Kpi';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
@@ -14,7 +15,7 @@ import { Amount } from '@/components/ui/amount';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   BarChart3, Download, CalendarIcon, FileSpreadsheet, FileText, Users, Wallet,
-  ArrowUpRight, FileDown, Scale, Sparkles, ListOrdered, CalendarClock, Wrench,
+  ArrowUpRight, ArrowRight, FileDown, Scale, Sparkles, ListOrdered, CalendarClock, Wrench,
 } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { cn, toAmount } from '@/lib/utils';
@@ -32,9 +33,23 @@ import { AttendanceReports } from '@/components/reports/AttendanceReports';
 import { ReportBuilder } from '@/components/reports/ReportBuilder';
 import type { Staff } from '@/types/database';
 
-type ReportType = 'builder' | 'advances' | 'transactions' | 'ai_insights' | 'attendance' | 'summary' | 'trial_balance' | 'ledger' | 'salary' | 'payment';
+type ReportType = 'builder' | 'register' | 'advances' | 'transactions' | 'ai_insights' | 'attendance' | 'summary' | 'trial_balance' | 'ledger' | 'salary' | 'payment';
 
 interface DateRange { from: Date; to: Date; }
+
+const REPORTS: { value: ReportType; label: string; desc: string; icon: typeof BarChart3; salary?: boolean }[] = [
+  { value: 'attendance', label: 'Attendance', desc: 'Days, hours and absences by person', icon: CalendarClock },
+  { value: 'register', label: 'Salary register', desc: 'Month-wise pay for every employee', icon: FileSpreadsheet, salary: true },
+  { value: 'advances', label: 'Advances', desc: 'Who owes what and how it is recovered', icon: ArrowUpRight },
+  { value: 'transactions', label: 'Transactions', desc: 'Every payment and recovery', icon: ListOrdered },
+  { value: 'builder', label: 'Report builder', desc: 'Pick fields and build your own', icon: Wrench },
+  { value: 'ai_insights', label: 'AI insights', desc: 'Patterns worth a closer look', icon: Sparkles },
+  { value: 'summary', label: 'Summary', desc: 'Headcount, payroll and advances', icon: BarChart3 },
+  { value: 'trial_balance', label: 'Trial balance', desc: 'Accounts at a glance', icon: Scale },
+  { value: 'ledger', label: 'Staff ledger', desc: 'Journal lines per employee', icon: FileText },
+  { value: 'salary', label: 'Salary settlements', desc: 'Settled pay for one month', icon: Wallet, salary: true },
+  { value: 'payment', label: 'Payments', desc: 'Payouts made in a date range', icon: FileDown },
+];
 
 export default function Reports() {
   const navigate = useNavigate();
@@ -189,7 +204,7 @@ export default function Reports() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <PageHeader title="Reports" description="Smart reports & AI-powered insights for decision-making">
+      <PageHeader title="Reports" description="Pick a report below. Attendance, pay, advances and accounts.">
         {needsFilters && (
           <div className="flex gap-2">
             <Button size="sm" onClick={handlePDFExport} disabled={activeReport === 'summary' ? false : reportData.length === 0}>
@@ -200,49 +215,41 @@ export default function Reports() {
       </PageHeader>
 
       <Tabs value={activeReport} onValueChange={v => setActiveReport(v as ReportType)}>
-        <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-          <TabsList className={cn(
-            "inline-flex w-max min-w-full sm:w-full sm:grid gap-1",
-            canSeeSalaryReports ? "sm:grid-cols-10" : "sm:grid-cols-9"
-          )}>
-            <TabsTrigger value="builder" className="flex items-center gap-1 px-3 whitespace-nowrap">
-              <Wrench className="h-4 w-4" /><span className="text-xs sm:text-sm">Builder</span>
-            </TabsTrigger>
-            <TabsTrigger value="advances" className="flex items-center gap-1 px-3 whitespace-nowrap">
-              <ArrowUpRight className="h-4 w-4" /><span className="text-xs sm:text-sm">Advances</span>
-            </TabsTrigger>
-            <TabsTrigger value="transactions" className="flex items-center gap-1 px-3 whitespace-nowrap">
-              <ListOrdered className="h-4 w-4" /><span className="text-xs sm:text-sm">Transactions</span>
-            </TabsTrigger>
-            <TabsTrigger value="ai_insights" className="flex items-center gap-1 px-3 whitespace-nowrap">
-              <Sparkles className="h-4 w-4" /><span className="text-xs sm:text-sm">AI Insights</span>
-            </TabsTrigger>
-            <TabsTrigger value="attendance" className="flex items-center gap-1 px-3 whitespace-nowrap">
-              <CalendarClock className="h-4 w-4" /><span className="text-xs sm:text-sm">Attendance</span>
-            </TabsTrigger>
-            <TabsTrigger value="summary" className="flex items-center gap-1 px-3 whitespace-nowrap">
-              <BarChart3 className="h-4 w-4" /><span className="text-xs sm:text-sm">Summary</span>
-            </TabsTrigger>
-            <TabsTrigger value="trial_balance" className="flex items-center gap-1 px-3 whitespace-nowrap">
-              <Scale className="h-4 w-4" /><span className="text-xs sm:text-sm">Trial Balance</span>
-            </TabsTrigger>
-            <TabsTrigger value="ledger" className="flex items-center gap-1 px-3 whitespace-nowrap">
-              <FileText className="h-4 w-4" /><span className="text-xs sm:text-sm">Ledger</span>
-            </TabsTrigger>
-            {canSeeSalaryReports && (
-              <TabsTrigger value="register" className="flex items-center gap-1 px-3 whitespace-nowrap">
-                <FileSpreadsheet className="h-4 w-4" /><span className="text-xs sm:text-sm">Salary Register</span>
-              </TabsTrigger>
-            )}
-            {canSeeSalaryReports && (
-              <TabsTrigger value="salary" className="flex items-center gap-1 px-3 whitespace-nowrap">
-                <Wallet className="h-4 w-4" /><span className="text-xs sm:text-sm">Salary</span>
-              </TabsTrigger>
-            )}
-            <TabsTrigger value="payment" className="flex items-center gap-1 px-3 whitespace-nowrap">
-              <FileSpreadsheet className="h-4 w-4" /><span className="text-xs sm:text-sm">Payments</span>
-            </TabsTrigger>
-          </TabsList>
+        {/* Report picker: one tile per report; the open one is the green tile. */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5" role="tablist" aria-label="Reports">
+          {REPORTS.filter((r) => !r.salary || canSeeSalaryReports).map((r) => {
+            const active = activeReport === r.value;
+            const Icon = r.icon;
+            return (
+              <button
+                key={r.value}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveReport(r.value)}
+                className={cn(
+                  'group flex items-start gap-3 rounded-2xl border p-4 text-left shadow-card transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  active ? 'hero-card border-transparent' : 'border-border/60 bg-card hover:-translate-y-0.5 hover:shadow-card-hover',
+                )}
+              >
+                <span
+                  className={cn(
+                    'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
+                    active ? 'bg-lime text-lime-foreground' : 'bg-[hsl(var(--tile-green))] text-[hsl(var(--tile-green-ink))]',
+                  )}
+                >
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-1 text-sm font-bold">
+                    {r.label}
+                    <ArrowRight className={cn('h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5', active ? 'text-white/80' : 'text-muted-foreground')} />
+                  </span>
+                  <span className={cn('mt-0.5 block text-xs leading-snug', active ? 'text-white/75' : 'text-muted-foreground')}>{r.desc}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Filters for legacy reports */}
@@ -314,12 +321,12 @@ export default function Reports() {
 
         {/* ===== LEGACY TABS (kept for CA/accounting) ===== */}
         <TabsContent value="summary" className="mt-4">
-          <div className={cn("grid gap-3 sm:gap-4 grid-cols-2", canSeeSalaryReports ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
-            <Card><CardHeader className="pb-2 p-3 sm:p-6"><CardDescription className="text-xs sm:text-sm">Active Staff</CardDescription><CardTitle className="text-xl sm:text-2xl">{summaryStats.staffCount}</CardTitle></CardHeader></Card>
+          <div className={cn('grid grid-cols-2 gap-3 sm:gap-4', canSeeSalaryReports ? 'lg:grid-cols-3' : 'lg:grid-cols-2')}>
+            <HeroKpi icon={Users} label="Active staff" value={summaryStats.staffCount} chip={selectedMonth ? format(new Date(selectedMonth + '-01'), 'MMMM yyyy') : undefined} />
             {canSeeSalaryReports && (
-              <Card><CardHeader className="pb-2 p-3 sm:p-6"><CardDescription className="text-xs sm:text-sm">Monthly Payroll</CardDescription><CardTitle className="text-xl sm:text-2xl"><Amount value={summaryStats.totalPayroll} className="text-foreground" /></CardTitle></CardHeader></Card>
+              <KpiCard icon={Wallet} label="Monthly payroll" value={compactINR(summaryStats.totalPayroll)} chip="contracted salaries" />
             )}
-            <Card><CardHeader className="pb-2 p-3 sm:p-6"><CardDescription className="text-xs sm:text-sm">Advances Outstanding</CardDescription><CardTitle className="text-xl sm:text-2xl"><Amount value={summaryStats.totalAdvances} className="text-warning" /></CardTitle></CardHeader></Card>
+            <KpiCard icon={ArrowUpRight} label="Advances outstanding" value={compactINR(summaryStats.totalAdvances)} chip="to be adjusted" chipTone="amber" />
           </div>
         </TabsContent>
 

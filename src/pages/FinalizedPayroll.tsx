@@ -19,6 +19,7 @@ import {
   RowMenu, EmptyState, InlineNote, ConfirmDestructive,
   type DataTableColumn, type DateRange,
 } from '@/components/patterns';
+import { PayrollSectionNav } from '@/components/payroll/PayrollSectionNav';
 import { toast } from '@/lib/toast';
 import type { Staff } from '@/types/database';
 
@@ -326,6 +327,8 @@ export default function FinalizedPayroll() {
           />
         }
       />
+
+      <PayrollSectionNav />
 
       <div onFocusCapture={loadMasters} onPointerEnter={loadMasters}>
         <FilterBar<Filters>

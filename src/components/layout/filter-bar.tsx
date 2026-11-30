@@ -42,7 +42,7 @@ export function FilterBar({
           placeholder={searchPlaceholder}
           value={searchValue ?? ''}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-10"
+          className="h-10 rounded-full pl-10"
         />
       </div>
     ) : null);
