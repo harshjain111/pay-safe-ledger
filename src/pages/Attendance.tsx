@@ -795,14 +795,14 @@ function AttendanceMatrix({ loading, staff, dates, grid, onSelectSession }: Matr
             <tr>
               <th
                 scope="col"
-                className="sticky left-0 z-20 w-[220px] min-w-[220px] border-b border-r border-border/70 bg-muted/60 px-4 py-3 text-left text-xs font-semibold text-muted-foreground backdrop-blur"
+                className="sticky left-0 z-20 w-[220px] min-w-[220px] border-b border-r border-border/70 bg-muted px-4 py-3 text-left text-xs font-semibold text-muted-foreground"
               >
                 Employee
               </th>
               {dates.map((d) => {
                 const isToday = d === todayISO;
                 return (
-                  <th key={d} scope="col" className="w-[104px] min-w-[104px] border-b border-border/70 bg-muted/60 px-1 py-2 text-center">
+                  <th key={d} scope="col" className="w-[104px] min-w-[104px] border-b border-border/70 bg-muted px-1 py-2 text-center">
                     <div
                       className={cn(
                         'mx-auto inline-flex flex-col items-center rounded-xl px-2.5 py-1 leading-tight',
@@ -848,6 +848,16 @@ function AttendanceMatrix({ loading, staff, dates, grid, onSelectSession }: Matr
                     );
                   }
                   const clickable = c.sessions.length > 0;
+                  if (isToday && c.status === 'Absent') {
+                    // The day isn't over: no punch yet is not an absence yet.
+                    return (
+                      <td key={d} className={tdCls}>
+                        <span className="mx-auto flex min-h-[40px] w-[94px] items-center justify-center rounded-xl bg-muted text-[11px] font-semibold text-muted-foreground">
+                          not in yet
+                        </span>
+                      </td>
+                    );
+                  }
                   return (
                     <td key={d} className={tdCls}>
                       <Tooltip>
