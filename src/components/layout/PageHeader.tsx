@@ -23,7 +23,7 @@ export function PageHeader({ title, description, children, className }: PageHead
   return (
     <div className={cn("mb-6 flex flex-wrap items-start gap-3", className)}>
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
           {title}
         </h1>
         {description && (

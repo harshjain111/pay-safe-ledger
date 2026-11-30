@@ -22,6 +22,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { TourHost } from '@/components/tour/TourHost';
 import { ThemeToggle } from './ThemeToggle';
+import { SidebarDeviceCard } from './SidebarDeviceCard';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -552,7 +553,7 @@ function AppSidebar() {
         {navSections.map((section, sectionIdx) => (
           <SidebarGroup key={sectionIdx} className="py-1">
             {section.title && !isCollapsed && (
-              <SidebarGroupLabel className="text-[10px] font-semibold text-sidebar-muted/70 uppercase tracking-wider px-3 mb-1">
+              <SidebarGroupLabel className="text-[11px] font-medium text-sidebar-muted/80 px-3 mb-1">
                 {section.title}
               </SidebarGroupLabel>
             )}
@@ -571,18 +572,17 @@ function AppSidebar() {
                             isActive={isActive}
                             tooltip={item.title}
                             className={cn(
-                              "relative h-9 transition duration-150",
-                              isActive && "bg-sidebar-accent text-sidebar-accent-foreground"
+                              "relative h-10 rounded-xl transition duration-150",
+                              isActive
+                                ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-sm hover:bg-sidebar-primary/90 hover:text-sidebar-primary-foreground data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground"
+                                : "text-sidebar-foreground/80"
                             )}
                           >
                             <Link to={item.href} aria-label={item.title}>
-                              {isActive && (
-                                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-sidebar-primary rounded-r-full" />
-                              )}
                               <div className="relative flex items-center justify-center w-5 h-5">
                                 <item.icon className={cn(
-                                  'h-4 w-4',
-                                  isActive ? 'text-sidebar-primary' : 'text-sidebar-muted'
+                                  'h-[18px] w-[18px]',
+                                  isActive ? 'text-sidebar-primary-foreground' : 'text-sidebar-muted'
                                 )} />
                                 {typeof item.badge === 'number' && item.badge > 0 && isCollapsed && (
                                   <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-destructive" />
@@ -619,6 +619,7 @@ function AppSidebar() {
 
       {/* Footer - User menu */}
       <SidebarFooter className="p-2 mt-auto">
+        <SidebarDeviceCard />
         <SidebarPromo />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -705,7 +706,7 @@ function AppHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 flex min-h-14 items-center justify-between border-b border-border/50 bg-card/80 backdrop-blur-xl px-4 lg:px-6 pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-40 flex min-h-16 items-center justify-between border-b border-border/40 bg-background/75 backdrop-blur-xl px-4 lg:px-6 pt-[env(safe-area-inset-top)]">
       <div className="flex items-center gap-3">
         {/* On a phone this is the ONLY way to reach navigation, and it was a
             32px target. 44px on touch, back to the denser 32 from sm up where
@@ -764,7 +765,7 @@ function AppHeader() {
                 aria-label={`Account menu for ${displayName}`}
                 className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-accent/50 transition-colors cursor-pointer">
                 <Avatar className="h-8 w-8">
-                  <AvatarFallback className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-xs font-medium">
+                  <AvatarFallback className="bg-primary text-primary-foreground text-xs font-medium">
                     {getInitials(displayName)}
                   </AvatarFallback>
                 </Avatar>

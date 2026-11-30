@@ -25,7 +25,7 @@ export function PageHeader({
   return (
     <div className={cn('flex flex-wrap items-start gap-3', className)}>
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight">
+        <h1 className="text-2xl font-bold tracking-tight">
           {title}
           {count != null && <span className="ml-1.5 font-semibold text-primary">({count})</span>}
         </h1>

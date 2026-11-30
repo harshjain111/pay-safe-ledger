@@ -140,7 +140,7 @@ export function MyAttendanceSummary() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             <StatTile icon={CheckCircle2} label="Days Present" value={String(stats.presentDays)} accent="text-success" />
             <StatTile icon={Clock} label="Hours Worked" value={formatMinutes(stats.totalMinutes)} accent="text-primary" />
-            <StatTile icon={TrendingUp} label="Avg / Day" value={formatMinutes(stats.avg)} accent="text-indigo-600" />
+            <StatTile icon={TrendingUp} label="Avg / Day" value={formatMinutes(stats.avg)} accent="text-primary" />
             <StatTile icon={Coffee} label="Break Total" value={formatMinutes(stats.breakMinutes)} accent="text-warning" />
             <StatTile icon={AlertTriangle} label="Late Outs" value={String(stats.lateCount)} accent="text-orange-600" />
             <StatTile icon={CalendarMinus} label="Leave Days" value={String(stats.leaveDays)} accent="text-destructive" />

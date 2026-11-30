@@ -3,174 +3,175 @@
 @tailwind utilities;
 
 /* VIBRND Workforce — design system
-   Inspired by modern fintech dashboards with clean aesthetics
-   Primary: Deep indigo/purple with warm accents
+   Forest green + white on a soft grey canvas, with a lime accent for the one
+   thing on a screen that should catch the eye (a live figure, the current day).
+   Big rounded cards, pill buttons and tabs, bold tabular numerals.
+   Dark mode is near-black with lime as the primary.
 */
 
 @layer base {
   :root {
-    /* Core palette — a pale indigo-tinted white so the flowing background
-       pattern reads as part of the page rather than sitting on top of grey. */
-    --background: 231 60% 98%;
-    --foreground: 224 71% 4%;
+    --background: 120 9% 95.5%;
+    --foreground: 160 28% 8%;
 
     --card: 0 0% 100%;
-    --card-foreground: 224 71% 4%;
+    --card-foreground: 160 28% 8%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71% 4%;
+    --popover-foreground: 160 28% 8%;
 
-    /* Primary - Rich Indigo */
-    --primary: 243 75% 59%;
+    /* Primary — forest green */
+    --primary: 155 62% 22%;
     --primary-foreground: 0 0% 100%;
+    /* Deeper end of the hero gradient */
+    --primary-deep: 158 70% 13%;
 
-    /* Secondary - Soft lavender */
-    --secondary: 240 20% 96%;
-    --secondary-foreground: 224 71% 4%;
+    /* Lime — highlights only (live pills, the selected day, hero chips) */
+    --lime: 80 84% 63%;
+    --lime-foreground: 155 62% 14%;
 
-    /* Muted */
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;
+    --secondary: 135 18% 93%;
+    --secondary-foreground: 160 28% 12%;
 
-    /* Generic UI accent = neutral hover surface, NOT the brand accent.
-       Brand accent is --primary (purple); amber lives ONLY in --warning (status). */
-    --accent: 240 20% 94%;
-    --accent-foreground: 224 71% 4%;
+    --muted: 120 10% 94%;
+    --muted-foreground: 160 6% 40%;
 
-    /* Semantic colors */
-    --destructive: 0 84% 60%;
+    /* Neutral hover surface, not a brand colour */
+    --accent: 135 20% 93%;
+    --accent-foreground: 160 28% 10%;
+
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 142 71% 45%;
+    --success: 150 62% 34%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 38 92% 50%;
+    --warning: 36 92% 48%;
     --warning-foreground: 0 0% 100%;
 
-    --info: 217 91% 60%;
+    --info: 205 78% 46%;
     --info-foreground: 0 0% 100%;
 
-    /* UI elements */
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 243 75% 59%;
+    --border: 120 8% 89%;
+    --input: 120 8% 87%;
+    --ring: 155 62% 28%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
 
-    /* Sidebar — light, with the accent spent on the ACTIVE item rather than
-       on the whole rail. A dark rail competes with the tinted tiles for
-       attention; a white one lets them carry it. */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 226 20% 30%;
-    --sidebar-primary: 243 75% 59%;
+    --sidebar-foreground: 160 18% 18%;
+    --sidebar-primary: 155 62% 22%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 243 70% 96%;
-    --sidebar-accent-foreground: 243 60% 40%;
-    --sidebar-border: 231 30% 93%;
-    --sidebar-ring: 243 75% 59%;
-    --sidebar-muted: 226 12% 58%;
+    --sidebar-accent: 135 22% 94%;
+    --sidebar-accent-foreground: 155 62% 18%;
+    --sidebar-border: 120 8% 92%;
+    --sidebar-ring: 155 62% 28%;
+    --sidebar-muted: 160 6% 44%;
 
-    /* Custom semantic tokens */
-    --header-bg: 0 0% 100%;
-    --header-foreground: 226 20% 30%;
-    
-    --amount-positive: 142 71% 45%;
-    --amount-negative: 0 84% 60%;
-    --amount-neutral: 220 9% 46%;
+    --header-bg: 120 9% 95.5%;
+    --header-foreground: 160 18% 18%;
 
-    --table-header: 240 20% 98%;
-    --table-row-hover: 240 20% 99%;
-    --table-border: 220 13% 91%;
+    --amount-positive: 150 62% 34%;
+    --amount-negative: 0 72% 51%;
+    --amount-neutral: 160 6% 40%;
 
-    --badge-pending: 38 92% 50%;
-    --badge-approved: 142 71% 45%;
-    --badge-rejected: 0 84% 60%;
+    --table-header: 120 10% 96.5%;
+    --table-row-hover: 120 12% 97.5%;
+    --table-border: 120 8% 91%;
 
-    /* Tinted stat tiles (reference dashboard). Surface + ink as a pair, so a
-       tile is one token choice and never a mismatched fill/text combination. */
-    --tile-blue: 214 100% 96%;   --tile-blue-ink: 217 75% 40%;
-    --tile-green: 152 60% 93%;   --tile-green-ink: 158 70% 24%;
-    --tile-amber: 30 90% 94%;    --tile-amber-ink: 25 75% 34%;
-    --tile-violet: 255 85% 96%;  --tile-violet-ink: 255 60% 48%;
+    --badge-pending: 36 92% 48%;
+    --badge-approved: 150 62% 34%;
+    --badge-rejected: 0 72% 51%;
 
-    /* Stat card accent colors */
-    --stat-blue: 217 91% 60%;
-    --stat-purple: 262 83% 58%;
-    --stat-orange: 25 95% 53%;
-    --stat-green: 142 71% 45%;
-    --stat-pink: 330 81% 60%;
-    --stat-cyan: 186 94% 41%;
+    /* Tinted tiles: surface + ink as a pair. */
+    --tile-blue: 205 75% 95%;    --tile-blue-ink: 205 72% 30%;
+    --tile-green: 140 40% 92%;   --tile-green-ink: 155 62% 20%;
+    --tile-amber: 40 90% 93%;    --tile-amber-ink: 28 78% 30%;
+    --tile-lime: 80 75% 88%;     --tile-lime-ink: 155 62% 16%;
 
-    /* Shadows - Softer, more elegant */
-    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.03);
-    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.04), 0 1px 2px -1px rgb(0 0 0 / 0.04);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.03);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.06), 0 4px 6px -4px rgb(0 0 0 / 0.04);
-    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.04);
-    --shadow-card: 0 2px 8px -2px rgb(0 0 0 / 0.06), 0 4px 16px -4px rgb(0 0 0 / 0.08);
-    --shadow-card-hover: 0 8px 24px -4px rgb(0 0 0 / 0.1), 0 4px 8px -2px rgb(0 0 0 / 0.04);
+    --stat-blue: 205 78% 46%;
+    --stat-purple: 262 60% 55%;
+    --stat-orange: 25 90% 50%;
+    --stat-green: 150 62% 34%;
+    --stat-pink: 335 70% 55%;
+    --stat-cyan: 186 80% 36%;
+
+    --shadow-xs: 0 1px 2px 0 rgb(16 32 24 / 0.03);
+    --shadow-sm: 0 1px 2px 0 rgb(16 32 24 / 0.04), 0 2px 6px -2px rgb(16 32 24 / 0.05);
+    --shadow-md: 0 4px 10px -2px rgb(16 32 24 / 0.06);
+    --shadow-lg: 0 12px 24px -8px rgb(16 32 24 / 0.10);
+    --shadow-xl: 0 24px 40px -12px rgb(16 32 24 / 0.14);
+    --shadow-card: 0 1px 2px 0 rgb(16 32 24 / 0.03), 0 8px 24px -14px rgb(16 32 24 / 0.12);
+    --shadow-card-hover: 0 2px 4px 0 rgb(16 32 24 / 0.04), 0 16px 32px -16px rgb(16 32 24 / 0.20);
   }
 
   .dark {
-    --background: 224 71% 4%;
-    --foreground: 210 40% 98%;
+    --background: 160 16% 5%;
+    --foreground: 90 12% 94%;
 
-    --card: 224 71% 8%;
-    --card-foreground: 210 40% 98%;
+    --card: 160 13% 8.5%;
+    --card-foreground: 90 12% 94%;
 
-    --popover: 224 71% 8%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 160 13% 9.5%;
+    --popover-foreground: 90 12% 94%;
 
-    --primary: 243 75% 65%;
-    --primary-foreground: 0 0% 100%;
+    /* Lime leads in the dark */
+    --primary: 82 78% 58%;
+    --primary-foreground: 160 40% 7%;
+    --primary-deep: 158 60% 12%;
 
-    --secondary: 224 71% 12%;
-    --secondary-foreground: 210 40% 98%;
+    --lime: 82 78% 58%;
+    --lime-foreground: 160 40% 7%;
 
-    --muted: 224 71% 12%;
-    --muted-foreground: 220 9% 60%;
+    --secondary: 160 10% 13%;
+    --secondary-foreground: 90 12% 94%;
 
-    --accent: 224 71% 14%;
-    --accent-foreground: 210 40% 98%;
+    --muted: 160 10% 12%;
+    --muted-foreground: 120 5% 62%;
 
-    --destructive: 0 84% 60%;
+    --accent: 160 10% 14%;
+    --accent-foreground: 90 12% 94%;
+
+    --destructive: 0 70% 58%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 142 71% 50%;
-    --success-foreground: 0 0% 100%;
+    --success: 145 55% 50%;
+    --success-foreground: 160 40% 7%;
 
-    --warning: 38 92% 55%;
-    --warning-foreground: 224 71% 8%;
+    --warning: 38 92% 56%;
+    --warning-foreground: 160 40% 7%;
 
-    --info: 217 91% 65%;
-    --info-foreground: 0 0% 100%;
+    --info: 205 80% 62%;
+    --info-foreground: 160 40% 7%;
 
-    --border: 224 71% 15%;
-    --input: 224 71% 15%;
-    --ring: 243 75% 65%;
+    --border: 160 9% 15%;
+    --input: 160 9% 17%;
+    --ring: 82 78% 58%;
 
-    --sidebar-background: 224 71% 4%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 243 75% 62%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 40% 14%;
-    --sidebar-accent-foreground: 245 60% 85%;
-    --sidebar-border: 232 40% 14%;
-    --sidebar-ring: 243 75% 65%;
-    --sidebar-muted: 220 9% 50%;
+    --sidebar-background: 160 16% 6.5%;
+    --sidebar-foreground: 90 10% 88%;
+    --sidebar-primary: 82 78% 58%;
+    --sidebar-primary-foreground: 160 40% 7%;
+    --sidebar-accent: 160 10% 12%;
+    --sidebar-accent-foreground: 82 78% 66%;
+    --sidebar-border: 160 9% 12%;
+    --sidebar-ring: 82 78% 58%;
+    --sidebar-muted: 120 5% 56%;
 
-    --header-bg: 224 71% 6%;
-    --header-foreground: 210 40% 98%;
+    --header-bg: 160 16% 5%;
+    --header-foreground: 90 12% 94%;
 
-    --table-header: 224 71% 10%;
-    --table-row-hover: 224 71% 9%;
-    --table-border: 224 71% 15%;
+    --table-header: 160 12% 10%;
+    --table-row-hover: 160 12% 10.5%;
+    --table-border: 160 9% 15%;
 
-    /* Tile tints, dark. Deep enough to read as a surface, not a highlight. */
-    --tile-blue: 217 60% 14%;    --tile-blue-ink: 213 90% 76%;
-    --tile-green: 158 45% 12%;   --tile-green-ink: 152 65% 66%;
-    --tile-amber: 26 50% 13%;    --tile-amber-ink: 33 85% 66%;
-    --tile-violet: 250 45% 17%;  --tile-violet-ink: 250 90% 82%;
+    --tile-blue: 205 45% 13%;    --tile-blue-ink: 205 85% 74%;
+    --tile-green: 150 40% 11%;   --tile-green-ink: 145 60% 66%;
+    --tile-amber: 30 45% 12%;    --tile-amber-ink: 38 85% 66%;
+    --tile-lime: 82 40% 12%;     --tile-lime-ink: 82 78% 66%;
+
+    --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.02) inset, 0 8px 24px -14px rgb(0 0 0 / 0.6);
+    --shadow-card-hover: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 16px 32px -16px rgb(0 0 0 / 0.7);
   }
 }
 
@@ -347,7 +348,7 @@
 
   /* Navigation styling */
   .nav-item {
-    @apply flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition duration-200;
+    @apply flex items-center gap-3 rounded-full px-4 py-3 text-sm font-medium transition duration-200;
   }
 
   .nav-item-active {
@@ -432,7 +433,7 @@
 
   /* Gradient backgrounds */
   .bg-gradient-primary {
-    @apply bg-gradient-to-r from-indigo-600 to-purple-600;
+    background-image: linear-gradient(135deg, hsl(155 62% 24%), hsl(var(--primary-deep)));
   }
 
   .bg-gradient-success {
@@ -491,19 +492,36 @@
    so it works on the same element without a second wrapper.
    --------------------------------------------------------------------------- */
 .app-canvas {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201440%20900'%20preserveAspectRatio%3D'xMidYMid%20slice'%3E%3Cpath%20d%3D'M1440%200v352c-206%2022-352-84-486-166C806%2092%20690%2096%20566%200Z'%20fill%3D'%23DCE4F6'%2F%3E%3Cpath%20d%3D'M1440%200v214c-150%2026-268-40-378-108C946%2034%20878%2030%20812%200Z'%20fill%3D'%23E6EBFA'%2F%3E%3Cpath%20d%3D'M1440%20268v206c-166%2030-292-58-410-136-104-68-186-46-274-104%20150-40%20268%2034%20386%2092%20100%2050%20194%204%20298-58'%20fill%3D'%23D2DCF2'%2F%3E%3Cpath%20d%3D'M0%20900v-360c176-30%20300%2074%20424%20160%20116%2080%20232%2052%20350%20122%2046%2027%2082%2051%20112%2078Z'%20fill%3D'%23DCE4F6'%2F%3E%3Cpath%20d%3D'M0%20900v-232c142-16%20246%2066%20356%20140%2092%2062%20176%2052%20254%2092Z'%20fill%3D'%23E6EBFA'%2F%3E%3Cpath%20d%3D'M0%20662v-118c162-6%20276%2096%20396%20178%2088%2060%20168%2058%20244%2096-142%2030-256-52-372-128-92-60-172-40-268-28'%20fill%3D'%23D2DCF2'%2F%3E%3Cpath%20d%3D'M0%20780c188-70%20322%2040%20452%20128'%20fill%3D'%23E9EDFB'%20opacity%3D'.6'%2F%3E%3Cg%20fill%3D'none'%20stroke%3D'%23AEBBEA'%20stroke-width%3D'1.6'%3E%3Cpath%20d%3D'M1440%20452c-208%2052-340-64-470-146-146-92-268-30-398-118'%2F%3E%3Cpath%20d%3D'M0%20596c168-58%20288%2040%20420%20116%20138%2080%20258%2030%20380%2096'%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D'1042'%20cy%3D'352'%20r%3D'8'%20fill%3D'%23A3B0E6'%2F%3E%3Ccircle%20cx%3D'1386'%20cy%3D'444'%20r%3D'6'%20fill%3D'%23A3B0E6'%2F%3E%3Ccircle%20cx%3D'372'%20cy%3D'686'%20r%3D'7'%20fill%3D'%23A3B0E6'%2F%3E%3C%2Fsvg%3E");
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: cover;
+  /* Plain soft canvas; a faint green wash in the top-right corner. */
+  background-image: radial-gradient(1200px 600px at 100% -10%, hsl(var(--primary) / 0.05), transparent 60%);
   background-attachment: fixed;
 }
-.dark .app-canvas {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201440%20900'%20preserveAspectRatio%3D'xMidYMid%20slice'%3E%3Cpath%20d%3D'M1440%200v352c-206%2022-352-84-486-166C806%2092%20690%2096%20566%200Z'%20fill%3D'%23161C3E'%2F%3E%3Cpath%20d%3D'M1440%200v214c-150%2026-268-40-378-108C946%2034%20878%2030%20812%200Z'%20fill%3D'%231A2148'%2F%3E%3Cpath%20d%3D'M1440%20268v206c-166%2030-292-58-410-136-104-68-186-46-274-104%20150-40%20268%2034%20386%2092%20100%2050%20194%204%20298-58'%20fill%3D'%23131934'%2F%3E%3Cpath%20d%3D'M0%20900v-360c176-30%20300%2074%20424%20160%20116%2080%20232%2052%20350%20122%2046%2027%2082%2051%20112%2078Z'%20fill%3D'%23161C3E'%2F%3E%3Cpath%20d%3D'M0%20900v-232c142-16%20246%2066%20356%20140%2092%2062%20176%2052%20254%2092Z'%20fill%3D'%231A2148'%2F%3E%3Cpath%20d%3D'M0%20662v-118c162-6%20276%2096%20396%20178%2088%2060%20168%2058%20244%2096-142%2030-256-52-372-128-92-60-172-40-268-28'%20fill%3D'%23131934'%2F%3E%3Cpath%20d%3D'M0%20780c188-70%20322%2040%20452%20128'%20fill%3D'%23181E42'%20opacity%3D'.6'%2F%3E%3Cg%20fill%3D'none'%20stroke%3D'%232E3872'%20stroke-width%3D'1.6'%3E%3Cpath%20d%3D'M1440%20452c-208%2052-340-64-470-146-146-92-268-30-398-118'%2F%3E%3Cpath%20d%3D'M0%20596c168-58%20288%2040%20420%20116%20138%2080%20258%2030%20380%2096'%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D'1042'%20cy%3D'352'%20r%3D'8'%20fill%3D'%233D4A93'%2F%3E%3Ccircle%20cx%3D'1386'%20cy%3D'444'%20r%3D'6'%20fill%3D'%233D4A93'%2F%3E%3Ccircle%20cx%3D'372'%20cy%3D'686'%20r%3D'7'%20fill%3D'%233D4A93'%2F%3E%3C%2Fsvg%3E");
-}
 @media (max-width: 640px) {
-  /* Scrolling a fixed background repaints the whole area on mobile; the pattern
-     is decorative, so it scrolls with the page there instead. */
   .app-canvas { background-attachment: scroll; }
+}
+
+/* ---------------------------------------------------------------------------
+   Hero card: deep green gradient with a soft lime arc in the corner.
+   --------------------------------------------------------------------------- */
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(120% 140% at 110% -20%, hsl(var(--lime) / 0.35) 0 28%, transparent 28.5%),
+    radial-gradient(90% 120% at 120% 10%, hsl(150 60% 40% / 0.55) 0 45%, transparent 45.5%),
+    linear-gradient(135deg, hsl(155 62% 24%), hsl(var(--primary-deep)));
+}
+.dark .hero-card {
+  background:
+    radial-gradient(120% 140% at 110% -20%, hsl(var(--lime) / 0.30) 0 28%, transparent 28.5%),
+    radial-gradient(90% 120% at 120% 10%, hsl(150 50% 30% / 0.55) 0 45%, transparent 45.5%),
+    linear-gradient(135deg, hsl(155 55% 18%), hsl(160 40% 8%));
+}
+
+/* Hatched fill for "not yet" bars (future days in a week chart). */
+.hatch {
+  background-image: repeating-linear-gradient(135deg, hsl(var(--primary) / 0.16) 0 2px, transparent 2px 7px);
 }
 
 /* ---------------------------------------------------------------------------

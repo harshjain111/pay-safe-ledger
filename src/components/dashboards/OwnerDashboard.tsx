@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchActiveMaster } from '@/lib/masters-cache';
 import { useAuth } from '@/contexts/AuthContext';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Amount } from '@/components/ui/amount';
 import { DashboardCard } from './DashboardCard';
+import { WeekAttendanceCard, DeviceHealthCard, TodayPunchesCard, PendingApprovalsCard } from './OverviewWidgets';
+import { cn } from '@/lib/utils';
 import { SalaryReviewDueCard } from './SalaryReviewDueCard';
 import { QuickActionsCard, QuickAction } from './QuickActionsCard';
 import { LeaveBalancesCard } from './LeaveBalancesCard';
@@ -36,9 +37,56 @@ import {
   UserX,
   Fingerprint,
   AlarmClock,
+  Play,
+  Store,
   type LucideIcon,
 } from 'lucide-react';
 import { format } from 'date-fns';
+
+/** ₹14.2L / ₹1.25Cr — the headline payroll figure. */
+function compactINR(n: number) {
+  if (n >= 1e7) return `₹${(n / 1e7).toFixed(2)}Cr`;
+  if (n >= 1e5) return `₹${(n / 1e5).toFixed(1)}L`;
+  return `₹${Math.round(n).toLocaleString('en-IN')}`;
+}
+
+/** A white headline card: label, big figure, one soft chip. */
+function KpiCard({
+  icon: Icon,
+  label,
+  value,
+  chip,
+  href,
+  loading,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: React.ReactNode;
+  chip?: React.ReactNode;
+  href?: string;
+  loading?: boolean;
+}) {
+  const body = (
+    <div className={cn('h-full rounded-2xl border border-border/60 bg-card p-5 shadow-card transition sm:p-6', href && 'hover:-translate-y-0.5 hover:shadow-card-hover')}>
+      <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+        <Icon className="h-5 w-5 text-primary" /> {label}
+      </div>
+      {loading ? (
+        <span className="mt-3 block h-12 w-20 animate-pulse rounded-lg bg-muted" />
+      ) : (
+        <p className="mt-2 truncate text-4xl font-extrabold tabular-nums tracking-tight text-foreground sm:text-5xl">{value}</p>
+      )}
+      {chip && !loading && (
+        <span className="mt-4 inline-flex max-w-full truncate rounded-full bg-[hsl(var(--tile-green))] px-3 py-1 text-xs font-semibold text-[hsl(var(--tile-green-ink))]">
+          {chip}
+        </span>
+      )}
+    </div>
+  );
+  return href ? (
+    <Link to={href} className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{body}</Link>
+  ) : body;
+}
 
 const CHIP = {
   blue: 'bg-info/10 text-info',
@@ -71,6 +119,7 @@ export function OwnerDashboard() {
   const today = useAttendanceSummary(todayStr, outletId);
   const band = useAttendanceSummary(attDate, outletId);
   const late = useLateForDate(attDate, true, outletId);
+  const lateToday = useLateForDate(todayStr, true, outletId);
   const bio = useBiometricEnrolment();
   const breaksEnabled = useBreaksEnabled();
 
@@ -159,13 +208,23 @@ export function OwnerDashboard() {
     );
   };
 
+  const presentToday = today.summary?.present ?? 0;
+  const trackedToday = today.summary?.totalTracked ?? 0;
+  const presentPct = trackedToday ? Math.round((presentToday / trackedToday) * 100) : 0;
+
   return (
-    <div className="space-y-6 md:space-y-8 pb-6">
-      <PageHeader title="Dashboard" description={`Overview for ${currentMonth}`}>
-        <div className="flex items-center gap-2">
+    <div className="space-y-6 pb-6">
+      {/* Title row */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Dashboard</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Attendance, people and payroll · {currentMonth}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           {outlets.length > 0 && (
             <Select value={outletFilter} onValueChange={setOutletFilter}>
-              <SelectTrigger className="h-9 w-40 sm:w-48" aria-label="Filter attendance by outlet">
+              <SelectTrigger className="h-10 w-40 rounded-full bg-card sm:w-48" aria-label="Filter attendance by outlet">
+                <Store className="mr-1.5 h-4 w-4 text-muted-foreground" />
                 <SelectValue placeholder="All outlets" />
               </SelectTrigger>
               <SelectContent className="bg-popover">
@@ -174,43 +233,101 @@ export function OwnerDashboard() {
               </SelectContent>
             </Select>
           )}
-          <Link to="/staff/new">
-            <Button className="rounded-xl shadow-lg text-sm sm:text-base px-3 sm:px-4">
-              <Plus className="mr-1.5 sm:mr-2 h-4 w-4" />
-              <span className="hidden sm:inline">Add Staff</span>
-              <span className="sm:hidden">Add</span>
+          <Button variant="outline" asChild>
+            <Link to="/staff/new"><Plus className="h-4 w-4" /> Add staff</Link>
+          </Button>
+          {canViewSalaries && (
+            <Button asChild>
+              <Link to="/payroll/process"><Play className="h-4 w-4" /> Process payroll</Link>
             </Button>
-          </Link>
+          )}
         </div>
-      </PageHeader>
+      </div>
+
+      {/* Headline figures */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Link
+          to="/attendance?status=present"
+          className="hero-card col-span-2 rounded-2xl p-5 shadow-card transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6 lg:col-span-1"
+        >
+          <div className="flex items-center gap-2 text-sm font-medium text-white/85">
+            <Users className="h-5 w-5" /> Present today
+          </div>
+          {today.isLoading ? (
+            <span className="mt-3 block h-12 w-32 animate-pulse rounded-lg bg-white/15" />
+          ) : (
+            <p className="mt-2 text-5xl font-extrabold tabular-nums tracking-tight">
+              {presentToday}
+              <span className="text-3xl font-bold text-white/70"> / {trackedToday}</span>
+            </p>
+          )}
+          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 text-xs font-bold text-lime-foreground">
+            <ArrowUpRight className="h-3.5 w-3.5" /> {presentPct}% attendance
+          </span>
+        </Link>
+        <KpiCard
+          icon={AlarmClock}
+          label="Late arrivals"
+          value={lateToday.count}
+          chip={presentToday ? `${Math.round((lateToday.count / presentToday) * 100)}% of present` : 'Nobody in yet'}
+          href="/attendance?status=late"
+          loading={lateToday.isLoading}
+        />
+        <KpiCard
+          icon={UserX}
+          label="Absent today"
+          value={today.summary?.absent ?? 0}
+          chip={`${today.summary?.onLeave ?? 0} on leave`}
+          href="/attendance?status=absent"
+          loading={today.isLoading}
+        />
+        {canViewSalaries ? (
+          <KpiCard
+            icon={Wallet}
+            label="Monthly payroll"
+            value={compactINR(stats.monthlyPayroll)}
+            chip={`${stats.activeStaff} active staff`}
+            href="/salaries-advances"
+            loading={isLoading}
+          />
+        ) : (
+          <KpiCard
+            icon={Users}
+            label="Active staff"
+            value={stats.activeStaff}
+            chip={stats.staffMissingSalary > 0 ? `${stats.staffMissingSalary} missing salary` : 'All set up'}
+            href="/staff"
+            loading={isLoading}
+          />
+        )}
+      </div>
+
+      {/* This week + device */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <WeekAttendanceCard outletId={outletId} className="lg:col-span-2" />
+        <DeviceHealthCard />
+      </div>
+
+      {/* Live punches + approvals */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <TodayPunchesCard />
+        <PendingApprovalsCard />
+      </div>
 
       {/* PHASE 4 — salary reviews due (admin/HR/owner; fires the crossing notification) */}
       <SalaryReviewDueCard />
 
-      {/* Band 1 — the headline figures, as tinted tiles. Four across on wide
-          screens like the reference; the tint marks these as the numbers you
-          check first, and the bordered cards below as the detail. */}
-      <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-3">
+      {/* Secondary figures */}
+      <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
         <DashboardCard
           icon={Users}
           label="Active Staff"
           value={stats.activeStaff}
           subtitle={stats.staffMissingSalary > 0 ? `${stats.staffMissingSalary} missing salary` : 'All set up'}
-          tint="blue"
+          tint="green"
           href="/staff"
           loading={isLoading}
         />
-        {canViewSalaries && (
-          <DashboardCard
-            icon={Wallet}
-            label="Monthly Payroll"
-            value={`₹${stats.monthlyPayroll.toLocaleString('en-IN')}`}
-            subtitle="Total liability"
-            tint="green"
-            href="/salaries-advances"
-            loading={isLoading}
-          />
-        )}
         <DashboardCard
           icon={ArrowUpRight}
           label="Advances Outstanding"
@@ -225,24 +342,15 @@ export function OwnerDashboard() {
           label="Current Period"
           value={format(now, 'MMM yyyy')}
           subtitle="Settlement period"
-          iconChip={CHIP.pink}
+          tint="blue"
           href="/settlements"
         />
         <DashboardCard
-          icon={UserCheck}
-          label="Present Today"
-          value={today.summary?.present ?? 0}
-          subtitle={`of ${today.summary?.totalTracked ?? 0} tracked`}
-          tint="violet"
-          href="/attendance?status=present"
-          loading={today.isLoading}
-        />
-        <DashboardCard
           icon={Fingerprint}
-          label="Pending Biometrics"
+          label="Not enrolled"
           value={bio.pending}
-          subtitle={`of ${bio.total} tracked`}
-          iconChip={bio.pending > 0 ? CHIP.amber : CHIP.green}
+          subtitle={`of ${bio.total} tracked staff`}
+          tint="lime"
           href="/biometric-enrolment"
           loading={bio.isLoading}
         />

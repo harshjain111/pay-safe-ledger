@@ -24,7 +24,7 @@ interface QuickActionsCardProps {
 // Icon tints drawn from the same tokens as the dashboard's headline tiles, so
 // the actions and the figures above them read as one system rather than two.
 const variantStyles = {
-  primary: 'bg-[hsl(var(--tile-violet))] text-[hsl(var(--tile-violet-ink))]',
+  primary: 'bg-[hsl(var(--tile-lime))] text-[hsl(var(--tile-lime-ink))]',
   secondary: 'bg-[hsl(var(--tile-blue))] text-[hsl(var(--tile-blue-ink))]',
   accent: 'bg-[hsl(var(--tile-green))] text-[hsl(var(--tile-green-ink))]',
   muted: 'bg-[hsl(var(--tile-amber))] text-[hsl(var(--tile-amber-ink))]',

@@ -7,13 +7,13 @@ export type DashboardCardTone = 'default' | 'accent' | 'muted';
 
 /** Tinted headline tiles. The whole tile carries the colour, not just a chip —
  *  which is what separates the figures you check first from the detail below. */
-export type DashboardCardTint = 'blue' | 'green' | 'amber' | 'violet';
+export type DashboardCardTint = 'blue' | 'green' | 'amber' | 'lime';
 
 const TINT: Record<DashboardCardTint, string> = {
   blue:   'bg-[hsl(var(--tile-blue))] text-[hsl(var(--tile-blue-ink))] border-transparent',
   green:  'bg-[hsl(var(--tile-green))] text-[hsl(var(--tile-green-ink))] border-transparent',
   amber:  'bg-[hsl(var(--tile-amber))] text-[hsl(var(--tile-amber-ink))] border-transparent',
-  violet: 'bg-[hsl(var(--tile-violet))] text-[hsl(var(--tile-violet-ink))] border-transparent',
+  lime:   'bg-[hsl(var(--tile-lime))] text-[hsl(var(--tile-lime-ink))] border-transparent',
 };
 
 /** The icon chip inside a tinted tile: the tile ink at low opacity, so the two

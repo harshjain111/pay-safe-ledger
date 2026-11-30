@@ -23,6 +23,11 @@ export default {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
+          deep: "hsl(var(--primary-deep))",
+        },
+        lime: {
+          DEFAULT: "hsl(var(--lime))",
+          foreground: "hsl(var(--lime-foreground))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -127,8 +132,8 @@ export default {
         shimmer: "shimmer 2s infinite",
       },
       boxShadow: {
-        "card": "0 2px 8px -2px rgb(0 0 0 / 0.06), 0 4px 16px -4px rgb(0 0 0 / 0.08)",
-        "card-hover": "0 8px 24px -4px rgb(0 0 0 / 0.1), 0 4px 8px -2px rgb(0 0 0 / 0.04)",
+        "card": "var(--shadow-card)",
+        "card-hover": "var(--shadow-card-hover)",
         "elevated": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
         "inner-glow": "inset 0 1px 0 0 rgba(255, 255, 255, 0.1)",
       },

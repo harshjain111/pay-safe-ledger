@@ -53,7 +53,7 @@ export const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
 
     const variantStyles = {
       default: 'bg-card',
-      primary: 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white',
+      primary: 'hero-card',
       success: 'bg-gradient-to-br from-emerald-500 to-green-600 text-white',
       warning: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white',
       destructive: 'bg-gradient-to-br from-red-500 to-rose-600 text-white',
