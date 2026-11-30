@@ -6,7 +6,6 @@ import { useOnAttendanceChange } from '@/hooks/useAttendanceLive';
 import { useLateForDate } from '@/hooks/useLateForDate';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBreaksEnabled } from '@/hooks/useOrganizationProfile';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { ErrorState } from '@/components/layout/ErrorState';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -20,7 +19,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
-import { StatCard } from '@/components/ui/stat-card';
+import { HeroKpi, KpiCard, PageTitle } from '@/components/dashboards/Kpi';
+import { cn } from '@/lib/utils';
 import {
   Select,
   SelectContent,
@@ -39,12 +39,14 @@ import {
 import { AttendanceSession, formatMinutes } from '@/lib/attendance';
 import { SessionDetailsDrawer } from '@/components/attendance/SessionDetailsDrawer';
 import { PenaltiesPanel } from '@/components/attendance/PenaltiesPanel';
-import { format, eachDayOfInterval, startOfMonth, parseISO } from 'date-fns';
+import { format, eachDayOfInterval, startOfMonth, parseISO, subDays } from 'date-fns';
 import {
   CalendarClock,
-  Coffee,
-  CheckCircle2,
   Users,
+  UserX,
+  AlarmClock,
+  RefreshCw,
+  Search,
   Loader2,
   FileSpreadsheet,
   FileText,
@@ -91,26 +93,42 @@ function deriveStatus(worked: number, hasSession: boolean, onLeave: boolean): St
   return 'P';
 }
 
-function statusBadge(status: Status, late?: boolean) {
-  const colors: Record<Status, string> = {
-    FD: 'bg-success/10 text-success border-success/25',
-    HD: 'bg-warning/10 text-warning border-warning/25',
-    P: 'bg-info/10 text-info border-info/25',
-    Absent: 'bg-destructive/10 text-destructive border-destructive/25',
-    Leave: 'bg-violet-100 text-violet-800 border-violet-200',
-  };
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${colors[status]}`}>
-      {status}
-      {late && <AlertTriangle className="h-3 w-3 text-warning" />}
-    </span>
-  );
+/** Cell chip colours, one per status (also used by the legend). */
+const STATUS_CHIP: Record<Status, string> = {
+  FD: 'bg-[hsl(var(--tile-green))] text-[hsl(var(--tile-green-ink))]',
+  HD: 'bg-[hsl(var(--tile-amber))] text-[hsl(var(--tile-amber-ink))]',
+  P: 'bg-[hsl(var(--tile-blue))] text-[hsl(var(--tile-blue-ink))]',
+  Absent: 'bg-destructive/10 text-destructive',
+  Leave: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
+};
+const STATUS_NAME: Record<Status, string> = {
+  FD: 'Full day ≥8h',
+  HD: 'Half day ≥4h',
+  P: 'Short <4h',
+  Absent: 'Absent',
+  Leave: 'Leave',
+};
+
+function initialsOf(name: string) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
 }
 
 function fmtTime(iso: string | null): string {
   if (!iso) return '—';
   return format(new Date(iso), 'hh:mm a');
 }
+
+/** Compact 24h time for matrix chips: "09:41". */
+function hm(iso: string | null): string {
+  return iso ? format(new Date(iso), 'HH:mm') : '';
+}
+
+const isoDay = (d: Date) => format(d, 'yyyy-MM-dd');
+const QUICK_RANGES: { label: string; range: () => [string, string] }[] = [
+  { label: 'Today', range: () => [isoDay(new Date()), isoDay(new Date())] },
+  { label: 'Last 7 days', range: () => [isoDay(subDays(new Date(), 6)), isoDay(new Date())] },
+  { label: 'This month', range: () => [isoDay(startOfMonth(new Date())), isoDay(new Date())] },
+];
 
 export default function Attendance() {
   const { isOwner, isAdmin, isCA, isHR, isOutletManager } = useAuth();
@@ -120,7 +138,7 @@ export default function Attendance() {
   // Drill-down from dashboard cards: ?status=present|checkedIn|completed|absent|late
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFilter = searchParams.get('status');
-  const lateData = useLateForDate(format(new Date(), 'yyyy-MM-dd'), canView && statusFilter === 'late');
+  const lateData = useLateForDate(format(new Date(), 'yyyy-MM-dd'), canView);
   const setStatusFilter = (v: string | null) => {
     const next = new URLSearchParams(searchParams);
     if (v) next.set('status', v); else next.delete('status');
@@ -304,6 +322,9 @@ export default function Attendance() {
         const c = grid[st.id]?.[todayStr];
         return c && c.status === 'Absent';
       }).length,
+      presentToday: filteredStaff.filter((st) => (grid[st.id]?.[todayStr]?.sessions.length ?? 0) > 0).length,
+      onLeaveToday: filteredStaff.filter((st) => grid[st.id]?.[todayStr]?.status === 'Leave').length,
+      trackedToday: filteredStaff.filter((st) => !!grid[st.id]?.[todayStr]).length,
     };
   }, [sessions, filteredStaff, grid, todayStr]);
 
@@ -447,51 +468,63 @@ export default function Attendance() {
   return (
     <TooltipProvider>
       <div className="space-y-6 min-w-0 max-w-full overflow-x-clip">
-        <PageHeader
+        <PageTitle
           title="Attendance"
-          description="Analytical attendance report with daily detail and date-matrix views."
+          subtitle={`Daily punches, hours and absences · ${periodLabel}`}
+          actions={
+            <>
+              <Button variant="outline" size="icon" onClick={() => fetchAll()} aria-label="Refresh attendance" title="Refresh">
+                <RefreshCw className="h-4 w-4" />
+              </Button>
+              <Button variant="outline" onClick={handleExportExcel}>
+                <FileSpreadsheet className="h-4 w-4" /> Excel
+              </Button>
+              <Button variant="outline" onClick={handleExportPDF}>
+                <FileText className="h-4 w-4" /> PDF
+              </Button>
+            </>
+          }
         />
 
-        {/* Out-of-geofence check-ins awaiting a decision. Moved here from the
-            approvals inbox: it is an attendance question, and it was sitting on
-            a page about money requests where the people who handle attendance
-            had no reason to look. Renders nothing when there is nothing to
-            review. */}
+        {/* Out-of-geofence check-ins awaiting a decision (renders nothing when empty). */}
         <GeoFlaggedPunches />
 
-        <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0 ${breaksEnabled ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
-          <StatCard
-            title="Checked In Today"
-            value={stats.checkedIn}
-            subtitle="Currently on shift"
-            icon={CalendarClock}
-            color="green"
-            href="/attendance?status=checkedIn"
-          />
-          {breaksEnabled && (
-            <StatCard
-              title="On Break"
-              value={stats.onBreak}
-              subtitle="Right now"
-              icon={Coffee}
-              color="orange"
-            />
-          )}
-          <StatCard
-            title="Completed Today"
-            value={stats.completed}
-            subtitle="Shifts finished"
-            icon={CheckCircle2}
-            color="blue"
-            href="/attendance?status=completed"
-          />
-          <StatCard
-            title="Absent Today"
-            value={stats.absentToday}
-            subtitle="No check-in"
+        <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <HeroKpi
+            className="col-span-2 lg:col-span-1"
             icon={Users}
-            color="pink"
+            label="Present today"
+            value={stats.presentToday}
+            of={stats.trackedToday}
+            chip={`${stats.trackedToday ? Math.round((stats.presentToday / stats.trackedToday) * 100) : 0}% attendance`}
+            href="/attendance?status=present"
+            loading={loading}
+          />
+          <KpiCard
+            icon={CalendarClock}
+            label="Checked in now"
+            value={stats.checkedIn + stats.onBreak}
+            chip={breaksEnabled ? `${stats.onBreak} on break` : `${stats.completed} finished`}
+            href="/attendance?status=checkedIn"
+            loading={loading}
+          />
+          <KpiCard
+            icon={UserX}
+            label="Absent today"
+            value={stats.absentToday}
+            chip={`${stats.onLeaveToday} on leave`}
+            chipTone="red"
             href="/attendance?status=absent"
+            loading={loading}
+          />
+          <KpiCard
+            icon={AlarmClock}
+            label="Late today"
+            value={lateData.rows.length}
+            chip={stats.presentToday ? `${Math.round((lateData.rows.length / stats.presentToday) * 100)}% of present` : 'Nobody in yet'}
+            chipTone="amber"
+            href="/attendance?status=late"
+            loading={lateData.isLoading}
           />
         </div>
 
@@ -604,71 +637,83 @@ export default function Attendance() {
         )}
 
         {!statusFilter && (
-        <Card className="max-w-full min-w-0 overflow-hidden rounded-2xl border-0 shadow-card">
-          <CardContent className="min-w-0 p-4 md:p-6 space-y-4">
-            {/* Filter bar */}
-            <div className="flex flex-wrap items-end gap-3">
-              <div>
-                <label className="text-xs text-muted-foreground">From</label>
+        <Card className="max-w-full min-w-0 overflow-hidden">
+          <CardContent className="min-w-0 space-y-4 p-4 md:p-6">
+            {/* Toolbar */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 rounded-full border border-input bg-card px-2 py-1">
                 <Input
                   type="date"
+                  aria-label="From date"
                   value={from}
-                  onChange={(e) => setFrom(e.target.value)}
-                  className="w-[160px]"
+                  max={to}
+                  onChange={(e) => setFrom(e.target.value || monthStart)}
+                  className="h-8 w-[140px] rounded-full border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                 />
-              </div>
-              <div>
-                <label className="text-xs text-muted-foreground">To</label>
+                <span className="text-muted-foreground">–</span>
                 <Input
                   type="date"
+                  aria-label="To date"
                   value={to}
-                  onChange={(e) => setTo(e.target.value)}
-                  className="w-[160px]"
+                  min={from}
+                  onChange={(e) => setTo(e.target.value || todayStr)}
+                  className="h-8 w-[140px] rounded-full border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                 />
               </div>
-              <div className="w-[200px]">
-                <label className="text-xs text-muted-foreground">Department</label>
-                <Select value={department} onValueChange={setDepartment}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="All Departments" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Departments</SelectItem>
-                    {departments.map((d) => (
-                      <SelectItem key={d} value={d}>
-                        {d}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="flex items-center gap-1 rounded-full bg-muted p-1" role="group" aria-label="Quick ranges">
+                {QUICK_RANGES.map((r) => {
+                  const [qf, qt] = r.range();
+                  const active = qf === from && qt === to;
+                  return (
+                    <button
+                      key={r.label}
+                      type="button"
+                      onClick={() => { setFrom(qf); setTo(qt); }}
+                      className={cn(
+                        'rounded-full px-3 py-1.5 text-xs font-semibold transition',
+                        active ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                      )}
+                    >
+                      {r.label}
+                    </button>
+                  );
+                })}
               </div>
-              <div className="flex-1 min-w-[200px]">
-                <label className="text-xs text-muted-foreground">Search</label>
+              <Select value={department} onValueChange={setDepartment}>
+                <SelectTrigger className="h-10 w-[190px] rounded-full" aria-label="Department">
+                  <SelectValue placeholder="All departments" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All departments</SelectItem>
+                  {departments.map((d) => (
+                    <SelectItem key={d} value={d}>
+                      {d}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <div className="relative min-w-[200px] flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   aria-label="Search attendance by name or employee ID"
-                  placeholder="Name or Employee ID…"
+                  placeholder="Search name or employee ID"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
+                  className="h-10 rounded-full pl-10"
                 />
               </div>
-              <Button variant="outline" onClick={() => fetchAll()}>
-                Refresh
-              </Button>
-              <Button variant="outline" onClick={handleExportExcel} className="gap-2">
-                <FileSpreadsheet className="h-4 w-4" /> Export Excel
-              </Button>
-              <Button variant="outline" onClick={handleExportPDF} className="gap-2">
-                <FileText className="h-4 w-4" /> Export PDF
-              </Button>
             </div>
 
             {/* Legend */}
-            <div className="flex flex-wrap gap-2 text-xs">
-              {statusBadge('FD')} <span className="text-muted-foreground self-center">Full Day (≥8h)</span>
-              {statusBadge('HD')} <span className="text-muted-foreground self-center">Half Day (≥4h)</span>
-              {statusBadge('P')} <span className="text-muted-foreground self-center">Present (&lt;4h)</span>
-              {statusBadge('Absent')} <span className="text-muted-foreground self-center">No check-in</span>
-              {statusBadge('Leave')} <span className="text-muted-foreground self-center">Approved leave</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              {(['FD', 'HD', 'P', 'Absent', 'Leave'] as Status[]).map((st) => (
+                <span key={st} className={cn('inline-flex items-center rounded-full px-2.5 py-1 font-semibold', STATUS_CHIP[st])}>
+                  {STATUS_NAME[st]}
+                </span>
+              ))}
+              <span className="inline-flex items-center gap-1 text-muted-foreground"><AlertTriangle className="h-3.5 w-3.5 text-warning" /> late</span>
+              <span className="text-muted-foreground">· — before joining</span>
+              <span className="ml-auto text-muted-foreground">{filteredStaff.length} employees</span>
             </div>
 
             <AttendanceMatrix
@@ -710,7 +755,8 @@ interface MatrixProps {
 }
 
 function AttendanceMatrix({ loading, staff, dates, grid, onSelectSession }: MatrixProps) {
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE = 15;
+  const todayISO = format(new Date(), 'yyyy-MM-dd');
   const [page, setPage] = useState(1);
   const totalPages = Math.max(1, Math.ceil(staff.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -736,124 +782,125 @@ function AttendanceMatrix({ loading, staff, dates, grid, onSelectSession }: Matr
 
   return (
     <div className="space-y-3 min-w-0">
-      <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-lg border bg-card">
-        <Table className="min-w-max table-auto">
-          <TableHeader>
-            <TableRow className="bg-muted/40 hover:bg-muted/40">
-              {/* Below lg the four identity columns collapse to one. They cost
-                  640px, so on a 375px phone you had to drag past the width of
-                  the screen twice before reaching a single date. */}
-              <TableHead className="hidden w-[150px] min-w-[150px] whitespace-nowrap lg:table-cell">Employee ID</TableHead>
-              <TableHead className="w-[150px] min-w-[150px] whitespace-nowrap lg:w-[180px] lg:min-w-[180px]">Employee</TableHead>
-              <TableHead className="hidden w-[150px] min-w-[150px] whitespace-nowrap lg:table-cell">Department</TableHead>
-              <TableHead className="hidden w-[160px] min-w-[160px] whitespace-nowrap lg:table-cell">Designation</TableHead>
-              {dates.map((d) => (
-                <TableHead key={d} className="w-[110px] min-w-[110px] text-center whitespace-nowrap">
-                  <div className="font-semibold">{format(parseISO(d), 'dd-MM-yyyy')}</div>
-                  <div className="text-xs font-normal text-muted-foreground">
-                    {format(parseISO(d), 'EEEE')}
-                  </div>
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+      <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-2xl border border-border/70 bg-card">
+        <table className="w-full min-w-max border-separate border-spacing-0 text-sm">
+          <thead>
+            <tr>
+              <th
+                scope="col"
+                className="sticky left-0 z-20 w-[220px] min-w-[220px] border-b border-r border-border/70 bg-muted/60 px-4 py-3 text-left text-xs font-semibold text-muted-foreground backdrop-blur"
+              >
+                Employee
+              </th>
+              {dates.map((d) => {
+                const isToday = d === todayISO;
+                return (
+                  <th key={d} scope="col" className="w-[104px] min-w-[104px] border-b border-border/70 bg-muted/60 px-1 py-2 text-center">
+                    <div
+                      className={cn(
+                        'mx-auto inline-flex flex-col items-center rounded-xl px-2.5 py-1 leading-tight',
+                        isToday && 'bg-lime text-lime-foreground',
+                      )}
+                    >
+                      <span className={cn('text-[11px] font-medium', isToday ? '' : 'text-muted-foreground')}>
+                        {format(parseISO(d), 'EEE')}
+                      </span>
+                      <span className="text-sm font-bold tabular-nums">{format(parseISO(d), 'd MMM')}</span>
+                    </div>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
             {visible.map((st) => (
-              <TableRow key={st.id} className="align-top">
-                <TableCell className="hidden w-[150px] min-w-[150px] whitespace-nowrap font-medium lg:table-cell">
-                  {st.employee_id}
-                </TableCell>
-                <TableCell className="w-[150px] min-w-[150px] lg:w-[180px] lg:min-w-[180px] lg:whitespace-nowrap">
-                  <span className="block truncate font-medium lg:font-normal">{st.full_name}</span>
-                  {/* Only below lg — the ID has its own column from lg up. */}
-                  <span className="block truncate text-xs text-muted-foreground lg:hidden">
-                    {st.employee_id}
-                    {st.department ? ` · ${st.department}` : ''}
-                  </span>
-                </TableCell>
-                <TableCell className="hidden w-[150px] min-w-[150px] whitespace-nowrap text-muted-foreground lg:table-cell">
-                  {st.department ?? '—'}
-                </TableCell>
-                <TableCell className="hidden w-[160px] min-w-[160px] whitespace-nowrap text-muted-foreground lg:table-cell">
-                  {st.designation ?? '—'}
-                </TableCell>
+              <tr key={st.id} className="group">
+                <td className="sticky left-0 z-10 w-[220px] min-w-[220px] border-b border-r border-border/60 bg-card px-4 py-2.5 group-hover:bg-muted/40">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--tile-green))] text-xs font-bold text-[hsl(var(--tile-green-ink))]">
+                      {initialsOf(st.full_name)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-foreground" title={st.full_name}>{st.full_name}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {st.employee_id}
+                        {st.department ? ` · ${st.department}` : st.designation ? ` · ${st.designation}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                </td>
                 {dates.map((d) => {
                   const c = grid[st.id]?.[d];
+                  const isToday = d === todayISO;
+                  const tdCls = cn('w-[104px] min-w-[104px] border-b border-border/60 px-1 py-1.5 text-center group-hover:bg-muted/40', isToday && 'bg-lime/5');
                   if (!c) {
                     return (
-                      <TableCell key={d} className="w-[110px] min-w-[110px] text-center text-muted-foreground">
+                      <td key={d} className={cn(tdCls, 'text-muted-foreground/60')} title="Before joining">
                         —
-                      </TableCell>
+                      </td>
                     );
                   }
-                  const cellBg =
-                    c.status === 'Absent'
-                      ? 'bg-destructive/10'
-                      : c.status === 'Leave'
-                        ? 'bg-violet-50/60 dark:bg-violet-500/10'
-                        : c.status === 'FD'
-                          ? 'bg-success/15'
-                          : c.status === 'HD'
-                            ? 'bg-warning/15'
-                            : c.sessions.length > 0
-                              ? 'bg-warning/10'
-                              : '';
                   const clickable = c.sessions.length > 0;
                   return (
-                    <TableCell key={d} className={`w-[110px] min-w-[110px] text-center text-xs ${cellBg}`}>
+                    <td key={d} className={tdCls}>
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <button
                             type="button"
                             disabled={!clickable}
                             onClick={() => clickable && onSelectSession(c.sessions[0])}
-                            className="w-full inline-flex flex-col items-center justify-center gap-0.5 disabled:cursor-default"
+                            className={cn(
+                              'relative mx-auto flex min-h-[40px] w-[94px] flex-col items-center justify-center rounded-xl px-1 py-1 text-[11px] font-semibold leading-tight tabular-nums transition',
+                              STATUS_CHIP[c.status],
+                              clickable && 'hover:ring-2 hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              !clickable && 'cursor-default',
+                            )}
                           >
                             {c.status === 'Absent' ? (
-                              <span className="font-semibold text-destructive">A</span>
+                              <span className="text-xs">A</span>
                             ) : c.status === 'Leave' ? (
-                              <span className="font-semibold text-violet-700">L</span>
+                              <span className="text-xs">L</span>
                             ) : (
                               <>
-                                <span className="font-medium underline decoration-dotted underline-offset-2">
-                                  {fmtTime(c.firstIn)}
+                                <span>
+                                  {(c.status === 'HD' || c.status === 'P') && <b className="mr-1">{c.status === 'HD' ? 'H' : 'S'}</b>}
+                                  {hm(c.firstIn)}{c.lastOut ? ` – ${hm(c.lastOut)}` : ''}
                                 </span>
-                                {c.lastOut && (
-                                  <span className="text-muted-foreground underline decoration-dotted underline-offset-2">
-                                    {fmtTime(c.lastOut)}
-                                  </span>
-                                )}
+                                <span className="font-medium opacity-75">{c.worked > 0 ? formatMinutes(c.worked) : 'in'}</span>
                               </>
                             )}
-                            {c.late && (
-                              <AlertTriangle className="h-3 w-3 text-warning mt-0.5" />
-                            )}
-                            {c.geoFlagged && (
-                              <MapPinOff className="h-3 w-3 text-warning mt-0.5" aria-label="Out of geofence" />
+                            {(c.late || c.geoFlagged) && (
+                              <span className="absolute -right-1 -top-1 flex gap-0.5">
+                                {c.late && (
+                                  <span className="rounded-full bg-card p-0.5 shadow-sm"><AlertTriangle className="h-3 w-3 text-warning" aria-label="Late" /></span>
+                                )}
+                                {c.geoFlagged && (
+                                  <span className="rounded-full bg-card p-0.5 shadow-sm"><MapPinOff className="h-3 w-3 text-warning" aria-label="Out of geofence" /></span>
+                                )}
+                              </span>
                             )}
                           </button>
                         </TooltipTrigger>
                         <TooltipContent>
                           <div className="text-xs">
                             <div className="font-semibold">
-                              {c.status}
+                              {STATUS_NAME[c.status]}
                               {c.late && ' • Late'}
                             </div>
+                            {c.firstIn && <div>In {fmtTime(c.firstIn)}{c.lastOut ? ` · Out ${fmtTime(c.lastOut)}` : ''}</div>}
                             {c.worked > 0 && <div>Worked: {formatMinutes(c.worked)}</div>}
                             {c.brk > 0 && <div>Break: {formatMinutes(c.brk)}</div>}
-                            {c.sessions.length > 1 && (
-                              <div>{c.sessions.length} sessions</div>
-                            )}
+                            {c.sessions.length > 1 && <div>{c.sessions.length} sessions</div>}
                           </div>
                         </TooltipContent>
                       </Tooltip>
-                    </TableCell>
+                    </td>
                   );
                 })}
-              </TableRow>
+              </tr>
             ))}
-          </TableBody>
-        </Table>
+          </tbody>
+        </table>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">

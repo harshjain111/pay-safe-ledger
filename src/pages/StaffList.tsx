@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Paginator } from '@/components/patterns';
 import { usePagination } from '@/hooks/usePagination';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { PageTitle, Chip } from '@/components/dashboards/Kpi';
+import { useBiometricEnrolment } from '@/hooks/useBiometricEnrolment';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchOutlets } from '@/lib/masters-cache';
 import { useAuth } from '@/contexts/AuthContext';
-import { PageHeader, RowMenu, ColumnChooser, useColumnPrefs } from '@/components/patterns';
+import { RowMenu, ColumnChooser, useColumnPrefs } from '@/components/patterns';
 import { ExportButton } from '@/components/common/ExportButton';
 import type { ExportColumn } from '@/lib/table-export';
 import { EmptyState } from '@/components/layout/EmptyState';
@@ -33,7 +35,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from '@/components/ui/dropdown-menu';
-import { Plus, Search, Users, MoreHorizontal, Eye, Edit, FileText, ChevronDown, Upload } from 'lucide-react';
+import { Plus, Search, Users, MoreHorizontal, Eye, Edit, FileText, ChevronDown, Upload, Wallet, Fingerprint, PhoneOff, X } from 'lucide-react';
 import { PhoneCell } from '@/components/staff/PhoneCell';
 import { ImportPhonesDialog } from '@/components/staff/ImportPhonesDialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -53,11 +55,11 @@ const STATUS_DOT: Record<StaffStatus, string> = {
   terminated: 'bg-destructive',
 };
 
-const STATUS_TEXT: Record<StaffStatus, string> = {
-  active: 'text-success',
-  inactive: 'text-warning',
-  left: 'text-destructive',
-  terminated: 'text-destructive',
+const STATUS_CHIP: Record<StaffStatus, string> = {
+  active: 'bg-[hsl(var(--tile-green))] text-[hsl(var(--tile-green-ink))]',
+  inactive: 'bg-[hsl(var(--tile-amber))] text-[hsl(var(--tile-amber-ink))]',
+  left: 'bg-destructive/10 text-destructive',
+  terminated: 'bg-destructive/10 text-destructive',
 };
 
 function getStatus(member: Staff): StaffStatus {
@@ -76,6 +78,14 @@ export default function StaffList() {
   const [deptFilter, setDeptFilter] = useState('all');
   const [desigFilter, setDesigFilter] = useState('all');
   const [outletFilter, setOutletFilter] = useState('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const salaryMissingOnly = searchParams.get('salary') === 'missing';
+  const toggleSalaryMissing = () => {
+    const next = new URLSearchParams(searchParams);
+    if (salaryMissingOnly) next.delete('salary'); else next.set('salary', 'missing');
+    setSearchParams(next, { replace: true });
+  };
+  const bio = useBiometricEnrolment();
 
   const [statusDialog, setStatusDialog] = useState<{
     open: boolean;
@@ -157,7 +167,13 @@ export default function StaffList() {
       if (outletFilter === 'all') return true;
       const o = outletOf(s);
       return outletFilter === NONE ? !o : o === outletFilter;
-    });
+    })
+    .filter((s) => !salaryMissingOnly || !(s.monthly_salary > 0));
+
+  const activeStaff = staff.filter((s) => getStatus(s) === 'active');
+  const missingSalary = activeStaff.filter((s) => !(s.monthly_salary > 0)).length;
+  const missingPhone = activeStaff.filter((s) => !(s.phone ?? '').trim()).length;
+  const anyFilter = deptFilter !== 'all' || desigFilter !== 'all' || outletFilter !== 'all' || salaryMissingOnly;
 
 
   // 214 staff rendered in one go; the list is paged now.
@@ -179,10 +195,10 @@ export default function StaffList() {
   const StatusPill = ({ member }: { member: Staff }) => {
     const status = getStatus(member);
     const pill = (
-      <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-        <span className={cn('h-2 w-2 rounded-full', STATUS_DOT[status])} />
-        <span className={STATUS_TEXT[status]}>{STAFF_STATUS_LABEL[status]}</span>
-        {canChangeStatus && <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />}
+      <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold', STATUS_CHIP[status])}>
+        <span className={cn('h-1.5 w-1.5 rounded-full', STATUS_DOT[status])} />
+        {STAFF_STATUS_LABEL[status]}
+        {canChangeStatus && <ChevronDown className="h-3.5 w-3.5 opacity-70" />}
       </span>
     );
 
@@ -193,7 +209,7 @@ export default function StaffList() {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="rounded-md px-2 py-1 hover:bg-secondary/60 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-full outline-none transition hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Change status"
           >
             {pill}
@@ -234,89 +250,118 @@ export default function StaffList() {
 
   return (
     <div className="space-y-4 sm:space-y-6 pb-6">
-      <PageHeader
+      <PageTitle
         title="Employees"
         count={filteredStaff.length}
+        subtitle="Everyone on the payroll, by outlet, role and status"
         actions={
           <>
             <ColumnChooser pageId="employees-list" columns={ALL_COLUMNS} visibleKeys={visibleKeys} onSave={saveColumns} onReset={resetColumns} />
             <ExportButton filename="employees" sheetName="Employees" rows={filteredStaff} columns={exportColumns} />
             {canEditStaff && (
-              <Button variant="outline" className="text-sm" onClick={() => setImportOpen(true)}>
-                <Upload className="mr-1.5 h-4 w-4" />
+              <Button variant="outline" onClick={() => setImportOpen(true)}>
+                <Upload className="h-4 w-4" />
                 <span className="hidden sm:inline">Import phones</span>
                 <span className="sm:hidden">Phones</span>
               </Button>
             )}
             {canAddStaff && (
-              <Link to="/staff/new">
-                <Button className="text-sm sm:text-base px-3 sm:px-4">
-                  <Plus className="mr-1.5 sm:mr-2 h-4 w-4" />
-                  <span className="hidden sm:inline">Add Employee</span>
+              <Button asChild>
+                <Link to="/staff/new">
+                  <Plus className="h-4 w-4" />
+                  <span className="hidden sm:inline">Add employee</span>
                   <span className="sm:hidden">Add</span>
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             )}
           </>
         }
       />
 
-      <Tabs value={view} onValueChange={(v) => setView(v as ViewKey)}>
-        <TabsList className="grid w-full grid-cols-4 sm:w-auto sm:inline-grid">
-          <TabsTrigger value="active">Active ({counts.active})</TabsTrigger>
-          <TabsTrigger value="inactive">Inactive ({counts.inactive})</TabsTrigger>
-          <TabsTrigger value="left">Left ({counts.left})</TabsTrigger>
-          <TabsTrigger value="terminated">Terminated ({counts.terminated})</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      {/* What needs fixing, at a glance */}
+      {!isLoading && (
+        <div className="flex flex-wrap items-center gap-2">
+          {canViewSalaries && missingSalary > 0 && (
+            <button type="button" onClick={toggleSalaryMissing} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Chip tone="amber" className={cn('cursor-pointer', salaryMissingOnly && 'ring-2 ring-[hsl(var(--tile-amber-ink))]/40')}>
+                <Wallet className="h-3.5 w-3.5" /> {missingSalary} missing salary
+                {salaryMissingOnly && <X className="h-3.5 w-3.5" />}
+              </Chip>
+            </button>
+          )}
+          {!bio.isLoading && bio.pending > 0 && (
+            <Link to="/biometric-enrolment" className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Chip tone="lime"><Fingerprint className="h-3.5 w-3.5" /> {bio.pending} not on the biometric device</Chip>
+            </Link>
+          )}
+          {missingPhone > 0 && (
+            <Chip tone="grey"><PhoneOff className="h-3.5 w-3.5" /> {missingPhone} without a phone number</Chip>
+          )}
+        </div>
+      )}
 
-      <Card className="mb-4 sm:mb-6">
-        <CardContent className="pt-4 sm:pt-6 px-3 sm:px-6 space-y-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              aria-label="Search staff"
-              placeholder="Search by name, ID, or email..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 text-sm sm:text-base"
-            />
-          </div>
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            <Select value={deptFilter} onValueChange={setDeptFilter}>
-              <SelectTrigger className="h-9 sm:w-48"><SelectValue placeholder="All departments" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All departments</SelectItem>
-                <SelectItem value={NONE}>— No department —</SelectItem>
-                {deptOptions.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <Select value={desigFilter} onValueChange={setDesigFilter}>
-              <SelectTrigger className="h-9 sm:w-48"><SelectValue placeholder="All designations" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All designations</SelectItem>
-                <SelectItem value={NONE}>— No designation —</SelectItem>
-                {desigOptions.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <Select value={outletFilter} onValueChange={setOutletFilter}>
-              <SelectTrigger className="h-9 sm:w-48"><SelectValue placeholder="All outlets" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All outlets</SelectItem>
-                <SelectItem value={NONE}>— No outlet —</SelectItem>
-                {outletOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            {(deptFilter !== 'all' || desigFilter !== 'all' || outletFilter !== 'all') && (
-              <Button variant="ghost" size="sm" className="h-9" onClick={() => { setDeptFilter('all'); setDesigFilter('all'); setOutletFilter('all'); }}>
-                Clear filters
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card p-3 shadow-card sm:p-4 xl:flex-row xl:items-center">
+        <Tabs value={view} onValueChange={(v) => setView(v as ViewKey)}>
+          <TabsList className="grid h-auto w-full grid-cols-4 sm:inline-flex sm:w-auto">
+            {(['active', 'inactive', 'left', 'terminated'] as ViewKey[]).map((k) => (
+              <TabsTrigger key={k} value={k} className="gap-1.5">
+                {STAFF_STATUS_LABEL[k as StaffStatus]}
+                <span className="rounded-full bg-black/5 px-1.5 text-[11px] tabular-nums dark:bg-white/10">{counts[k as StaffStatus]}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            aria-label="Search staff"
+            placeholder="Search name, code or email"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="h-10 rounded-full pl-10"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Select value={deptFilter} onValueChange={setDeptFilter}>
+            <SelectTrigger className="h-10 w-full rounded-full sm:w-44" aria-label="Department"><SelectValue placeholder="All departments" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All departments</SelectItem>
+              <SelectItem value={NONE}>— No department —</SelectItem>
+              {deptOptions.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={desigFilter} onValueChange={setDesigFilter}>
+            <SelectTrigger className="h-10 w-full rounded-full sm:w-44" aria-label="Designation"><SelectValue placeholder="All designations" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All designations</SelectItem>
+              <SelectItem value={NONE}>— No designation —</SelectItem>
+              {desigOptions.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={outletFilter} onValueChange={setOutletFilter}>
+            <SelectTrigger className="h-10 w-full rounded-full sm:w-40" aria-label="Outlet"><SelectValue placeholder="All outlets" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All outlets</SelectItem>
+              <SelectItem value={NONE}>— No outlet —</SelectItem>
+              {outletOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          {anyFilter && (
+            <Button
+              variant="ghost"
+              className="h-10"
+              onClick={() => {
+                setDeptFilter('all'); setDesigFilter('all'); setOutletFilter('all');
+                if (salaryMissingOnly) toggleSalaryMissing();
+              }}
+            >
+              Clear
+            </Button>
+          )}
+        </div>
+      </div>
 
-      <Card>
+      <Card className="overflow-hidden">
         <CardContent className="p-0">
           {isLoading ? (
             <ListSkeleton variant="rows" />
@@ -340,7 +385,7 @@ export default function StaffList() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                         <Avatar className="h-8 w-8 sm:h-9 sm:w-9 shrink-0">
-                          <AvatarFallback className="bg-primary/10 text-primary text-xs sm:text-sm">
+                          <AvatarFallback className="bg-[hsl(var(--tile-green))] text-xs font-bold text-[hsl(var(--tile-green-ink))] sm:text-sm">
                             {getInitials(member.full_name)}
                           </AvatarFallback>
                         </Avatar>
@@ -367,7 +412,7 @@ export default function StaffList() {
                         member.monthly_salary > 0 ? (
                           <Amount value={member.monthly_salary} size="sm" />
                         ) : (
-                          <span className="text-warning text-[10px] sm:text-xs font-medium">Salary not set</span>
+                          <Chip tone="amber">Salary not set</Chip>
                         )
                       )}
                     </div>
@@ -385,8 +430,8 @@ export default function StaffList() {
               <div className="hidden lg:block overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-secondary/50">
-                      {col('employee') && <TableHead>Employee</TableHead>}
+                    <TableRow className="bg-muted/60 hover:bg-muted/60 [&>th]:h-11 [&>th]:text-xs [&>th]:font-semibold">
+                      {col('employee') && <TableHead className="pl-6">Employee</TableHead>}
                       {col('department') && <TableHead>Department</TableHead>}
                       {col('designation') && <TableHead>Designation</TableHead>}
                       {col('phone') && <TableHead>Phone</TableHead>}
@@ -399,20 +444,20 @@ export default function StaffList() {
                   </TableHeader>
                   <TableBody>
                     {pager.pageRows.map((member) => (
-                      <TableRow key={member.id} className="hover:bg-secondary/30">
+                      <TableRow key={member.id} className="hover:bg-muted/40">
                         {col('employee') && (
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <Avatar className="h-9 w-9">
-                                <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                          <TableCell className="py-3 pl-6">
+                            <Link to={`/staff/${member.id}`} className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                              <Avatar className="h-10 w-10">
+                                <AvatarFallback className="bg-[hsl(var(--tile-green))] text-sm font-bold text-[hsl(var(--tile-green-ink))]">
                                   {getInitials(member.full_name)}
                                 </AvatarFallback>
                               </Avatar>
-                              <div>
-                                <p className="font-medium">{member.full_name}</p>
-                                <p className="text-sm text-muted-foreground">{member.employee_id}</p>
+                              <div className="min-w-0">
+                                <p className="truncate font-semibold text-foreground hover:underline">{member.full_name}</p>
+                                <p className="text-xs text-muted-foreground">{member.employee_id}</p>
                               </div>
-                            </div>
+                            </Link>
                           </TableCell>
                         )}
                         {col('department') && <TableCell>{member.department || '-'}</TableCell>}
@@ -429,15 +474,19 @@ export default function StaffList() {
                         )}
                         {col('outlet') && (
                           <TableCell>
-                            {outletOf(member) ?? <span className="text-warning text-xs font-medium">Not set</span>}
+                            {outletOf(member) ? (
+                              <Chip tone="green">{outletOf(member)}</Chip>
+                            ) : (
+                              <Chip tone="amber">Not set</Chip>
+                            )}
                           </TableCell>
                         )}
                         {canViewSalaries && col('salary') && (
                           <TableCell className="text-right">
                             {member.monthly_salary > 0 ? (
-                              <Amount value={member.monthly_salary} />
+                              <Amount value={member.monthly_salary} className="font-semibold" />
                             ) : (
-                              <span className="text-warning text-sm font-medium">Salary not set</span>
+                              <Chip tone="amber">Salary not set</Chip>
                             )}
                           </TableCell>
                         )}

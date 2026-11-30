@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Amount } from '@/components/ui/amount';
 import { DashboardCard } from './DashboardCard';
+import { KpiCard, compactINR } from './Kpi';
 import { WeekAttendanceCard, DeviceHealthCard, TodayPunchesCard, PendingApprovalsCard } from './OverviewWidgets';
 import { cn } from '@/lib/utils';
 import { SalaryReviewDueCard } from './SalaryReviewDueCard';
@@ -42,51 +43,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { format } from 'date-fns';
-
-/** ₹14.2L / ₹1.25Cr — the headline payroll figure. */
-function compactINR(n: number) {
-  if (n >= 1e7) return `₹${(n / 1e7).toFixed(2)}Cr`;
-  if (n >= 1e5) return `₹${(n / 1e5).toFixed(1)}L`;
-  return `₹${Math.round(n).toLocaleString('en-IN')}`;
-}
-
-/** A white headline card: label, big figure, one soft chip. */
-function KpiCard({
-  icon: Icon,
-  label,
-  value,
-  chip,
-  href,
-  loading,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: React.ReactNode;
-  chip?: React.ReactNode;
-  href?: string;
-  loading?: boolean;
-}) {
-  const body = (
-    <div className={cn('h-full rounded-2xl border border-border/60 bg-card p-5 shadow-card transition sm:p-6', href && 'hover:-translate-y-0.5 hover:shadow-card-hover')}>
-      <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-        <Icon className="h-5 w-5 text-primary" /> {label}
-      </div>
-      {loading ? (
-        <span className="mt-3 block h-12 w-20 animate-pulse rounded-lg bg-muted" />
-      ) : (
-        <p className="mt-2 truncate text-4xl font-extrabold tabular-nums tracking-tight text-foreground sm:text-5xl">{value}</p>
-      )}
-      {chip && !loading && (
-        <span className="mt-4 inline-flex max-w-full truncate rounded-full bg-[hsl(var(--tile-green))] px-3 py-1 text-xs font-semibold text-[hsl(var(--tile-green-ink))]">
-          {chip}
-        </span>
-      )}
-    </div>
-  );
-  return href ? (
-    <Link to={href} className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{body}</Link>
-  ) : body;
-}
 
 const CHIP = {
   blue: 'bg-info/10 text-info',
