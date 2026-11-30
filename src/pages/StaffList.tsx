@@ -69,6 +69,9 @@ function getStatus(member: Staff): StaffStatus {
 export default function StaffList() {
   const navigate = useNavigate();
   const { canViewSalaries, isOwner, isAdmin, isAccountant, isHR, canEditStaff } = useAuth();
+  // Salary columns are only ever fetched for the owner (staffSelect), so other
+  // roles must not be shown "Salary not set" for data they simply don't receive.
+  const showSalary = canViewSalaries && isOwner;
   const [staff, setStaff] = useState<Staff[]>([]);
   const [importOpen, setImportOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -103,7 +106,7 @@ export default function StaffList() {
     { key: 'designation', label: 'Designation' },
     { key: 'phone', label: 'Phone' },
     { key: 'outlet', label: 'Outlet' },
-    ...(canViewSalaries ? [{ key: 'salary', label: 'Salary' }] : []),
+    ...(showSalary ? [{ key: 'salary', label: 'Salary' }] : []),
     { key: 'status', label: 'Status' },
     { key: 'dates', label: 'Joined / Left' },
   ];
@@ -243,7 +246,7 @@ export default function StaffList() {
     { header: 'Phone', value: (s) => s.phone ?? '' },
     { header: 'Status', value: (s) => getStatus(s) },
     { header: 'Date of Joining', value: (s) => s.date_of_joining ?? '' },
-    ...(canViewSalaries
+    ...(showSalary
       ? [{ header: 'Monthly Salary', value: (s: typeof filteredStaff[number]) => s.monthly_salary ?? 0 }]
       : []),
   ];
@@ -281,7 +284,7 @@ export default function StaffList() {
       {/* What needs fixing, at a glance */}
       {!isLoading && (
         <div className="flex flex-wrap items-center gap-2">
-          {canViewSalaries && missingSalary > 0 && (
+          {showSalary && missingSalary > 0 && (
             <button type="button" onClick={toggleSalaryMissing} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <Chip tone="amber" className={cn('cursor-pointer', salaryMissingOnly && 'ring-2 ring-[hsl(var(--tile-amber-ink))]/40')}>
                 <Wallet className="h-3.5 w-3.5" /> {missingSalary} missing salary
@@ -300,7 +303,7 @@ export default function StaffList() {
         </div>
       )}
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card p-3 shadow-card sm:p-4 xl:flex-row xl:items-center">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card p-3 shadow-card sm:p-4 lg:flex-row lg:flex-wrap lg:items-center">
         <Tabs value={view} onValueChange={(v) => setView(v as ViewKey)}>
           <TabsList className="grid h-auto w-full grid-cols-4 sm:inline-flex sm:w-auto">
             {(['active', 'inactive', 'left', 'terminated'] as ViewKey[]).map((k) => (
@@ -311,7 +314,7 @@ export default function StaffList() {
             ))}
           </TabsList>
         </Tabs>
-        <div className="relative min-w-[200px] flex-1">
+        <div className="relative min-w-[240px] flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             aria-label="Search staff"
@@ -321,7 +324,7 @@ export default function StaffList() {
             className="h-10 rounded-full pl-10"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 lg:basis-full">
           <Select value={deptFilter} onValueChange={setDeptFilter}>
             <SelectTrigger className="h-10 w-full rounded-full sm:w-44" aria-label="Department"><SelectValue placeholder="All departments" /></SelectTrigger>
             <SelectContent>
@@ -408,7 +411,7 @@ export default function StaffList() {
                     </div>
                     <div className="flex items-center justify-between text-xs sm:text-sm text-muted-foreground">
                       <span>{[member.designation || member.department, outletOf(member)].filter(Boolean).join(' · ') || '-'}</span>
-                      {canViewSalaries && (
+                      {showSalary && (
                         member.monthly_salary > 0 ? (
                           <Amount value={member.monthly_salary} size="sm" />
                         ) : (
@@ -436,7 +439,7 @@ export default function StaffList() {
                       {col('designation') && <TableHead>Designation</TableHead>}
                       {col('phone') && <TableHead>Phone</TableHead>}
                       {col('outlet') && <TableHead>Outlet</TableHead>}
-                      {canViewSalaries && col('salary') && <TableHead className="text-right">Salary</TableHead>}
+                      {showSalary && col('salary') && <TableHead className="text-right">Salary</TableHead>}
                       {col('status') && <TableHead>Status</TableHead>}
                       {col('dates') && <TableHead>{view === 'left' || view === 'terminated' ? 'Date of Leaving' : 'Joined'}</TableHead>}
                       <TableHead className="w-[50px]"></TableHead>
@@ -460,8 +463,8 @@ export default function StaffList() {
                             </Link>
                           </TableCell>
                         )}
-                        {col('department') && <TableCell>{member.department || '-'}</TableCell>}
-                        {col('designation') && <TableCell>{member.designation || '-'}</TableCell>}
+                        {col('department') && <TableCell className="text-sm text-muted-foreground">{member.department || '—'}</TableCell>}
+                        {col('designation') && <TableCell className="text-sm">{member.designation || '—'}</TableCell>}
                         {col('phone') && (
                           <TableCell>
                             <PhoneCell
@@ -481,7 +484,7 @@ export default function StaffList() {
                             )}
                           </TableCell>
                         )}
-                        {canViewSalaries && col('salary') && (
+                        {showSalary && col('salary') && (
                           <TableCell className="text-right">
                             {member.monthly_salary > 0 ? (
                               <Amount value={member.monthly_salary} className="font-semibold" />
@@ -501,7 +504,7 @@ export default function StaffList() {
                           </TableCell>
                         )}
                         {col('dates') && (
-                          <TableCell className="text-muted-foreground">
+                          <TableCell className="whitespace-nowrap text-muted-foreground">
                             {view === 'left' || view === 'terminated'
                               ? member.date_of_leaving
                                 ? format(new Date(member.date_of_leaving), 'dd MMM yyyy')

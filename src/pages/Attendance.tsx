@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllPages } from '@/lib/fetch-all-pages';
@@ -183,7 +183,7 @@ export default function Attendance() {
           .select('id, user_id, employee_id, full_name, department, designation, date_of_joining, is_active, attendance_tracked')
           .eq('is_active', true)
           .eq('attendance_tracked', true)
-          .order('employee_id', { ascending: false }),
+          .order('employee_id', { ascending: true }),
         fetchAllPages<AttendanceSession>((f, t) =>
           supabase
             .from('attendance_sessions' as never)
@@ -757,6 +757,13 @@ interface MatrixProps {
 function AttendanceMatrix({ loading, staff, dates, grid, onSelectSession }: MatrixProps) {
   const PAGE_SIZE = 15;
   const todayISO = format(new Date(), 'yyyy-MM-dd');
+  const scroller = useRef<HTMLDivElement>(null);
+  // Open on the latest days: the right-hand end is what people look at first.
+  const lastDate = dates[dates.length - 1];
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [lastDate, loading]);
   const [page, setPage] = useState(1);
   const totalPages = Math.max(1, Math.ceil(staff.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -782,7 +789,7 @@ function AttendanceMatrix({ loading, staff, dates, grid, onSelectSession }: Matr
 
   return (
     <div className="space-y-3 min-w-0">
-      <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-2xl border border-border/70 bg-card">
+      <div ref={scroller} className="max-w-full overflow-x-auto overscroll-x-contain rounded-2xl border border-border/70 bg-card">
         <table className="w-full min-w-max border-separate border-spacing-0 text-sm">
           <thead>
             <tr>
