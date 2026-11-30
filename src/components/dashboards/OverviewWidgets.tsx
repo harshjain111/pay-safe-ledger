@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { addDays, differenceInMinutes, format, formatDistanceToNowStrict, startOfWeek } from 'date-fns';
+import { addDays, differenceInMinutes, format, formatDistanceToNowStrict } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllPages } from '@/lib/fetch-all-pages';
 import { useOnAttendanceChange } from '@/hooks/useAttendanceLive';
@@ -74,8 +74,8 @@ function useWeekAttendance(outletId?: string) {
 
   const load = useCallback(async () => {
     const today = todayWorkDate(8);
-    const monday = startOfWeek(new Date(`${today}T12:00:00`), { weekStartsOn: 1 });
-    const days = Array.from({ length: 7 }, (_, i) => format(addDays(monday, i), 'yyyy-MM-dd'));
+    const first = addDays(new Date(`${today}T12:00:00`), -6);
+    const days = Array.from({ length: 7 }, (_, i) => format(addDays(first, i), 'yyyy-MM-dd'));
     try {
       let staffQ = supabase.from('staff').select('id').eq('is_active', true).eq('attendance_tracked', true);
       if (outletId) staffQ = staffQ.eq('outlet_id', outletId);
@@ -128,7 +128,7 @@ export function WeekAttendanceCard({ outletId, className }: { outletId?: string;
     <Panel
       className={className}
       icon={BarChart3}
-      title="Attendance this week"
+      title="Attendance, last 7 days"
       action={
         <Link to="/attendance" className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground">
           Open attendance
@@ -138,10 +138,11 @@ export function WeekAttendanceCard({ outletId, className }: { outletId?: string;
       {loading ? (
         <div className="h-48 animate-pulse rounded-xl bg-muted" />
       ) : (
-        <div className="grid h-52 grid-cols-7 items-end gap-2 sm:gap-3" role="list" aria-label="Attendance by day this week">
+        <div className="grid h-52 grid-cols-7 items-end gap-2 sm:gap-3" role="list" aria-label="Attendance by day, last 7 days">
           {bars.map((b) => {
             const isToday = b.date === today;
             const future = b.pct === null;
+            const label = isToday ? 'Today' : format(new Date(`${b.date}T12:00:00`), 'EEE');
             const h = future ? 100 : Math.max(6, ((b.pct ?? 0) / max) * 100);
             const d = new Date(`${b.date}T12:00:00`);
             return (
@@ -167,7 +168,7 @@ export function WeekAttendanceCard({ outletId, className }: { outletId?: string;
                 </div>
                 <div className="text-center leading-tight">
                   <div className={cn('text-xs font-semibold', isToday ? 'text-foreground' : 'text-muted-foreground')}>
-                    {format(d, 'EEE')}
+                    {label}
                   </div>
                   <div className="text-[10px] text-muted-foreground">{format(d, 'd MMM')}</div>
                 </div>
@@ -237,7 +238,7 @@ function Ring({ value, total }: { value: number; total: number }) {
   const c = 2 * Math.PI * r;
   const frac = total > 0 ? value / total : 1;
   return (
-    <svg viewBox="0 0 128 128" className="h-36 w-36 -rotate-90" aria-hidden="true">
+    <svg viewBox="0 0 128 128" className="h-32 w-32 -rotate-90" aria-hidden="true">
       <circle cx="64" cy="64" r={r} fill="none" strokeWidth="14" className="stroke-lime" />
       <circle
         cx="64"
@@ -272,7 +273,7 @@ export function DeviceHealthCard() {
       ) : !device ? (
         <p className="text-sm text-muted-foreground">No biometric device is sending punches directly yet.</p>
       ) : (
-        <div className="flex flex-col items-center gap-5 sm:flex-row">
+        <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
           <div className="relative shrink-0">
             <Ring value={counts.matched} total={total} />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -283,20 +284,20 @@ export function DeviceHealthCard() {
           <div className="w-full min-w-0 space-y-3">
             <div className="flex items-center justify-between gap-3 text-sm">
               <span className="flex items-center gap-2 text-muted-foreground"><span className="h-2.5 w-2.5 rounded-full bg-primary" />Matched</span>
-              <span className="font-semibold tabular-nums">{counts.matched} <span className="font-normal text-muted-foreground">({pct(counts.matched)})</span></span>
+              <span className="whitespace-nowrap font-semibold tabular-nums">{counts.matched} <span className="font-normal text-muted-foreground">({pct(counts.matched)})</span></span>
             </div>
             <div className="flex items-center justify-between gap-3 text-sm">
               <span className="flex items-center gap-2 text-muted-foreground"><span className="h-2.5 w-2.5 rounded-full bg-lime" />Unknown ID</span>
-              <span className="font-semibold tabular-nums">{counts.unmatched} <span className="font-normal text-muted-foreground">({pct(counts.unmatched)})</span></span>
+              <span className="whitespace-nowrap font-semibold tabular-nums">{counts.unmatched} <span className="font-normal text-muted-foreground">({pct(counts.unmatched)})</span></span>
             </div>
             <div
               className={cn(
-                'flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold',
+                'flex items-start gap-2 rounded-2xl px-3 py-2 text-xs font-semibold',
                 online ? 'bg-[hsl(var(--tile-green))] text-[hsl(var(--tile-green-ink))]' : 'bg-[hsl(var(--tile-amber))] text-[hsl(var(--tile-amber-ink))]',
               )}
             >
-              {online ? <CheckCircle2 className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
-              <span className="truncate">
+              {online ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
+              <span>
                 {device.label} · {online ? 'Online' : 'Quiet'}
                 {minutesQuiet !== null && ` · last punch ${formatDistanceToNowStrict(new Date(device.last_seen_at!), { addSuffix: true })}`}
               </span>
@@ -380,7 +381,7 @@ export function TodayPunchesCard() {
                   <p className="text-xs text-muted-foreground">{r.staff?.employee_id ?? '—'}</p>
                 </div>
                 <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-label={r.method === 'face' ? 'Face' : 'Fingerprint'} />
-                <span className="w-16 shrink-0 text-right text-sm font-semibold tabular-nums">{format(new Date(r.ts), 'h:mm a')}</span>
+                <span className="shrink-0 whitespace-nowrap text-right text-sm font-semibold tabular-nums">{format(new Date(r.ts), 'h:mm a')}</span>
               </li>
             );
           })}

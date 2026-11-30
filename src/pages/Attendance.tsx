@@ -62,6 +62,7 @@ interface StaffRow {
   full_name: string;
   department: string | null;
   designation: string | null;
+  date_of_joining?: string | null;
 }
 
 type Status = 'FD' | 'HD' | 'P' | 'Absent' | 'Leave';
@@ -161,7 +162,7 @@ export default function Attendance() {
       const [staffRes, sessionRows, leaveRows] = await Promise.all([
         supabase
           .from('staff')
-          .select('id, user_id, employee_id, full_name, department, designation, is_active, attendance_tracked')
+          .select('id, user_id, employee_id, full_name, department, designation, date_of_joining, is_active, attendance_tracked')
           .eq('is_active', true)
           .eq('attendance_tracked', true)
           .order('employee_id', { ascending: false }),
@@ -245,6 +246,8 @@ export default function Attendance() {
     filteredStaff.forEach((st) => {
       out[st.id] = {};
       dates.forEach((d) => {
+        // Before the joining date there is nothing to mark (shown as "—").
+        if (st.date_of_joining && d < st.date_of_joining) return;
         const sList =
           sessByStaff[st.id]?.[d] ??
           (st.user_id ? sessByStaff[st.user_id]?.[d] : undefined) ??
@@ -785,15 +788,15 @@ function AttendanceMatrix({ loading, staff, dates, grid, onSelectSession }: Matr
                   }
                   const cellBg =
                     c.status === 'Absent'
-                      ? 'bg-destructive/60'
+                      ? 'bg-destructive/10'
                       : c.status === 'Leave'
-                        ? 'bg-violet-50/60'
+                        ? 'bg-violet-50/60 dark:bg-violet-500/10'
                         : c.status === 'FD'
-                          ? 'bg-success/60'
+                          ? 'bg-success/15'
                           : c.status === 'HD'
-                            ? 'bg-warning/60'
+                            ? 'bg-warning/15'
                             : c.sessions.length > 0
-                              ? 'bg-warning/40'
+                              ? 'bg-warning/10'
                               : '';
                   const clickable = c.sessions.length > 0;
                   return (
