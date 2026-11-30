@@ -175,13 +175,16 @@ export default function LeaveApprovals() {
         </InlineNote>
       )}
 
-      <StatusTabs
-        value={status}
-        onValueChange={(v) => setStatus(v as LeaveStatus | 'all')}
-        tabs={DEFAULT_STATUS_TABS}
-      />
-
-      <ScopeFilters staff={scopeStaff} value={scope} onChange={setScope} />
+      <div className="flex flex-col gap-2 rounded-2xl border border-border/60 bg-card p-3 shadow-card sm:flex-row sm:flex-wrap sm:items-center sm:p-4">
+        <StatusTabs
+          value={status}
+          onValueChange={(v) => setStatus(v as LeaveStatus | 'all')}
+          tabs={DEFAULT_STATUS_TABS}
+        />
+        <div className="flex flex-col gap-2 sm:ml-auto sm:flex-row sm:items-center">
+          <ScopeFilters staff={scopeStaff} value={scope} onChange={setScope} />
+        </div>
+      </div>
 
       {loading ? null : visible.length === 0 ? (
         <EmptyState

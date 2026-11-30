@@ -311,23 +311,17 @@ export default function LeaveRecords() {
 
       {/* Absence-focused summary (management) */}
       {view === 'absences' && (
-        <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-          <Card className="border-warning/40">
-            <CardHeader className="pb-2"><CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5"><UserX className="h-3.5 w-3.5" /> Pending assignment</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-bold text-warning">{filteredAbsences.length}</div><p className="text-xs text-muted-foreground mt-0.5">Absent days to treat</p></CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> Pending requests</CardTitle></CardHeader>
-            <CardContent><div className={cn('text-2xl font-bold', pendingCount > 0 && 'text-warning')}>{pendingCount}</div><p className="text-xs text-muted-foreground mt-0.5">Leave requests to review</p></CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5"><CheckCircle className="h-3.5 w-3.5" /> Approved</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-bold">{approvedCount}</div><p className="text-xs text-muted-foreground mt-0.5">Leaves this month</p></CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5"><CalendarMinus className="h-3.5 w-3.5" /> Deduction days</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-bold">{totalDeductionDays}</div><p className="text-xs text-muted-foreground mt-0.5">This month</p></CardContent>
-          </Card>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <HeroKpi
+            className="col-span-2 lg:col-span-1"
+            icon={UserX}
+            label="Absences to treat"
+            value={filteredAbsences.length}
+            chip="assign leave or leave as absent"
+          />
+          <KpiCard icon={Clock} label="Pending requests" value={pendingCount} chip="leave requests to review" chipTone={pendingCount > 0 ? 'lime' : 'grey'} href="/leave-approvals" />
+          <KpiCard icon={CheckCircle} label="Approved" value={approvedCount} chip="leaves this month" />
+          <KpiCard icon={CalendarMinus} label="Deduction days" value={totalDeductionDays} chip="this month" chipTone="amber" />
         </div>
       )}
 
