@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { HeroKpi, KpiCard, compactINR } from '@/components/dashboards/Kpi';
+import { HandCoins, CheckCircle2, Clock, ListOrdered } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toAmount } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -127,9 +129,9 @@ export function AdvanceExplorer() {
         <CardContent className="pt-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="space-y-1">
-              <Label className="text-xs">Staff</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Staff</Label>
               <Select value={selectedStaffId} onValueChange={setSelectedStaffId}>
-                <SelectTrigger><SelectValue placeholder="All Staff" /></SelectTrigger>
+                <SelectTrigger className="rounded-full"><SelectValue placeholder="All Staff" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Staff</SelectItem>
                   {staff.map(s => <SelectItem key={s.id} value={s.id}>{s.full_name}</SelectItem>)}
@@ -137,9 +139,9 @@ export function AdvanceExplorer() {
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Period</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Period</Label>
               <Select value={datePreset} onValueChange={v => setDatePreset(v as DatePreset)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="rounded-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="last30">Last 30 days</SelectItem>
                   <SelectItem value="thisMonth">This month</SelectItem>
@@ -152,7 +154,7 @@ export function AdvanceExplorer() {
             {datePreset === 'custom' && (
               <>
                 <div className="space-y-1">
-                  <Label className="text-xs">From</Label>
+                  <Label className="text-xs font-medium text-muted-foreground">From</Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button variant="outline" className="w-full justify-start text-left font-normal text-xs">
@@ -163,7 +165,7 @@ export function AdvanceExplorer() {
                   </Popover>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs">To</Label>
+                  <Label className="text-xs font-medium text-muted-foreground">To</Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button variant="outline" className="w-full justify-start text-left font-normal text-xs">
@@ -180,11 +182,11 @@ export function AdvanceExplorer() {
       </Card>
 
       {/* Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card><CardHeader className="pb-2 p-3"><p className="text-xs text-muted-foreground">Total Requested</p><p className="text-lg font-bold"><Amount value={totals.total} className="text-foreground" /></p></CardHeader></Card>
-        <Card><CardHeader className="pb-2 p-3"><p className="text-xs text-muted-foreground">Paid Out</p><p className="text-lg font-bold text-success"><Amount value={totals.paid} /></p></CardHeader></Card>
-        <Card><CardHeader className="pb-2 p-3"><p className="text-xs text-muted-foreground">Pending</p><p className="text-lg font-bold text-warning"><Amount value={totals.pending} /></p></CardHeader></Card>
-        <Card><CardHeader className="pb-2 p-3"><p className="text-xs text-muted-foreground">Requests</p><p className="text-lg font-bold">{totals.count}</p></CardHeader></Card>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <HeroKpi className="col-span-2 lg:col-span-1" icon={HandCoins} label="Total requested" value={compactINR(totals.total)} chip={`${totals.count} request${totals.count === 1 ? '' : 's'}`} />
+        <KpiCard icon={CheckCircle2} label="Paid out" value={compactINR(totals.paid)} chip="disbursed" />
+        <KpiCard icon={Clock} label="Pending" value={compactINR(totals.pending)} chip="not yet paid" chipTone="amber" />
+        <KpiCard icon={ListOrdered} label="Requests" value={totals.count} chip="in this period" chipTone="blue" />
       </div>
 
       {/* Chart */}
@@ -198,7 +200,7 @@ export function AdvanceExplorer() {
                 <YAxis tickFormatter={v => `₹${(v / 1000).toFixed(0)}k`} />
                 <Tooltip formatter={(v: number) => `₹${v.toLocaleString('en-IN')}`} />
                 <Bar dataKey="paid" fill="hsl(var(--primary))" stackId="a" radius={[0, 0, 0, 0]} name="Paid" />
-                <Bar dataKey="pending" fill="hsl(var(--stat-orange))" stackId="a" radius={[4, 4, 0, 0]} name="Pending" />
+                <Bar dataKey="pending" fill="hsl(36 90% 52%)" stackId="a" radius={[4, 4, 0, 0]} name="Pending" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

@@ -16,13 +16,13 @@ type DatePreset = 'last30' | 'last3Months' | 'last6Months' | 'thisMonth';
 // Series colours from the stat tokens, so a palette change reaches the charts
 // instead of leaving them on their own set of hexes.
 const COLORS = [
-  'hsl(var(--primary))',
-  'hsl(var(--stat-green))',
-  'hsl(var(--stat-orange))',
-  'hsl(var(--destructive))',
-  'hsl(var(--stat-purple))',
-  'hsl(var(--stat-cyan))',
-  'hsl(var(--stat-pink))',
+  'hsl(155 55% 32%)', // forest
+  'hsl(80 75% 55%)',  // lime
+  'hsl(205 70% 50%)', // blue
+  'hsl(36 90% 52%)',  // amber
+  'hsl(150 45% 60%)', // mint
+  'hsl(186 70% 40%)', // teal
+  'hsl(0 70% 58%)',   // red
 ];
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -93,9 +93,9 @@ export function AIInsights() {
         <CardContent className="pt-4">
           <div className="flex flex-col sm:flex-row gap-3 items-end">
             <div className="space-y-1 flex-1">
-              <Label className="text-xs">Analysis Period</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Analysis Period</Label>
               <Select value={datePreset} onValueChange={v => setDatePreset(v as DatePreset)}>
-                <SelectTrigger className="w-full sm:w-[200px]"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="rounded-full w-full sm:w-[200px]"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="thisMonth">This Month</SelectItem>
                   <SelectItem value="last30">Last 30 Days</SelectItem>
@@ -136,7 +136,7 @@ export function AIInsights() {
       {insights && (
         <>
           {/* Executive Summary */}
-          <Card className="border-primary/20 bg-primary/5">
+          <Card className="border-transparent bg-[hsl(var(--tile-lime))] text-[hsl(var(--tile-lime-ink))]">
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2"><Sparkles className="h-4 w-4" />Executive Summary</CardTitle>
             </CardHeader>
@@ -149,16 +149,14 @@ export function AIInsights() {
           {insights.keyMetrics?.length > 0 && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {insights.keyMetrics.map((m: any, i: number) => (
-                <Card key={i}>
-                  <CardHeader className="pb-2 p-3">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs text-muted-foreground">{m.label}</p>
-                      {getTrendIcon(m.trend)}
-                    </div>
-                    <p className="text-lg font-bold">{m.value}</p>
-                    {m.insight && <p className="text-xs text-muted-foreground mt-1">{m.insight}</p>}
-                  </CardHeader>
-                </Card>
+                <div key={i} className={i === 0 ? 'hero-card rounded-2xl p-5 shadow-card' : 'rounded-2xl border border-border/60 bg-card p-5 shadow-card'}>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className={i === 0 ? 'text-sm font-medium text-white/85' : 'text-sm font-medium text-muted-foreground'}>{m.label}</p>
+                    {getTrendIcon(m.trend)}
+                  </div>
+                  <p className="mt-2 truncate text-3xl font-extrabold tabular-nums tracking-tight">{m.value}</p>
+                  {m.insight && <p className={i === 0 ? 'mt-2 text-xs text-white/75' : 'mt-2 text-xs text-muted-foreground'}>{m.insight}</p>}
+                </div>
               ))}
             </div>
           )}
@@ -212,7 +210,7 @@ export function AIInsights() {
                         <YAxis tickFormatter={v => `₹${(v / 1000).toFixed(0)}k`} />
                         <Tooltip formatter={(v: number) => `₹${v.toLocaleString('en-IN')}`} />
                         <Bar dataKey="expenses" fill="hsl(var(--primary))" name="Expenses" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="advances" fill="hsl(var(--stat-orange))" name="Advances" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="advances" fill="hsl(36 90% 52%)" name="Advances" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </CardContent>

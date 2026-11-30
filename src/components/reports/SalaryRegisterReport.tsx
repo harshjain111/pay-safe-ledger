@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { HeroKpi, KpiCard, compactINR } from '@/components/dashboards/Kpi';
+import { Wallet, TrendingUp, TrendingDown, HandCoins } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -89,9 +91,9 @@ export function SalaryRegisterReport() {
       <Card>
         <CardContent className="flex flex-col gap-3 p-3 sm:flex-row sm:items-end sm:p-4">
           <div className="space-y-1">
-            <Label className="text-xs">Month</Label>
+            <Label className="text-xs font-medium text-muted-foreground">Month</Label>
             <Select value={month} onValueChange={setMonth}>
-              <SelectTrigger className="h-11 w-full sm:h-10 sm:w-44"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="rounded-full h-11 w-full sm:h-10 sm:w-44"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {months.map((m) => (
                   <SelectItem key={m} value={m}>{monthHeading(m)}</SelectItem>
@@ -128,16 +130,24 @@ export function SalaryRegisterReport() {
         />
       ) : (
         <>
+          {t && (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              <HeroKpi className="col-span-2 lg:col-span-1" icon={Wallet} label={`Net pay · ${monthHeading(month)}`} value={compactINR(t.net)} chip={`${rows.length} employees`} />
+              <KpiCard icon={TrendingUp} label="Gross" value={compactINR(t.gross)} chip="earned" />
+              <KpiCard icon={TrendingDown} label="Deductions" value={compactINR(t.totalDeductions)} chip="PF, ESI, P.Tax, advances" chipTone="amber" />
+              <KpiCard icon={HandCoins} label="Advances recovered" value={compactINR(t.advance)} chip="from pay" chipTone="blue" />
+            </div>
+          )}
           <InlineNote>
             {rows.length} employees. The download carries all 23 columns — attendance,
             the earnings split, every deduction and the employer&rsquo;s contributions.
             The table below shows the money columns only.
           </InlineNote>
 
-          <div className="overflow-x-auto rounded-xl border bg-card">
+          <div className="overflow-x-auto rounded-2xl border border-border/60 bg-card shadow-card">
             <Table>
               <TableHeader>
-                <TableRow className="bg-secondary/50">
+                <TableRow className="bg-muted/60 hover:bg-muted/60">
                   <TableHead className="whitespace-nowrap">#</TableHead>
                   <TableHead className="whitespace-nowrap">Employee</TableHead>
                   <TableHead className="whitespace-nowrap">Outlet</TableHead>

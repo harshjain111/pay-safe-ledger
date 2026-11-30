@@ -259,9 +259,9 @@ export default function Reports() {
               <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4">
                 {activeReport !== 'summary' && (
                   <div className="space-y-1 col-span-2 sm:col-span-1">
-                    <Label className="text-xs">Staff</Label>
+                    <Label className="text-xs font-medium text-muted-foreground">Staff</Label>
                     <Select value={selectedStaffId} onValueChange={setSelectedStaffId}>
-                      <SelectTrigger className="w-full sm:w-[180px]"><SelectValue placeholder="All Staff" /></SelectTrigger>
+                      <SelectTrigger className="rounded-full w-full sm:w-[180px]"><SelectValue placeholder="All Staff" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">All Staff</SelectItem>
                         {staff.map(s => <SelectItem key={s.id} value={s.id}>{s.full_name}</SelectItem>)}
@@ -271,9 +271,9 @@ export default function Reports() {
                 )}
                 {(activeReport === 'summary' || activeReport === 'salary') && (
                   <div className="space-y-1 col-span-2 sm:col-span-1">
-                    <Label className="text-xs">Month</Label>
+                    <Label className="text-xs font-medium text-muted-foreground">Month</Label>
                     <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-                      <SelectTrigger className="w-full sm:w-[180px]"><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="rounded-full w-full sm:w-[180px]"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {monthOptions.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}
                       </SelectContent>
@@ -283,7 +283,7 @@ export default function Reports() {
                 {(activeReport === 'ledger' || activeReport === 'payment') && (
                   <>
                     <div className="space-y-1">
-                      <Label className="text-xs">From</Label>
+                      <Label className="text-xs font-medium text-muted-foreground">From</Label>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button variant="outline" className="w-full sm:w-[140px] justify-start text-left font-normal text-xs sm:text-sm">
@@ -294,7 +294,7 @@ export default function Reports() {
                       </Popover>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">To</Label>
+                      <Label className="text-xs font-medium text-muted-foreground">To</Label>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button variant="outline" className="w-full sm:w-[140px] justify-start text-left font-normal text-xs sm:text-sm">

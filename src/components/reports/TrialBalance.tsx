@@ -5,6 +5,8 @@
  * Single source of truth: All balances derived from journal_lines
  */
 
+import { HeroKpi, KpiCard, compactINR } from '@/components/dashboards/Kpi';
+import { Scale } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toAmount } from '@/lib/utils';
@@ -127,6 +129,11 @@ export function TrialBalance() {
           </Alert>
         )}
 
+        <div className="mb-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          <HeroKpi className="col-span-2 lg:col-span-1" icon={Scale} label="Total debits" value={compactINR(totalDebits)} chip={isBalanced ? 'balanced' : `off by ₹${difference.toFixed(2)}`} />
+          <KpiCard icon={Scale} label="Total credits" value={compactINR(totalCredits)} chip={isBalanced ? 'matches debits' : 'does not match'} chipTone={isBalanced ? 'green' : 'red'} />
+          <KpiCard icon={FileText} label="Accounts" value={data.length} chip="with a balance" chipTone="blue" />
+        </div>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>

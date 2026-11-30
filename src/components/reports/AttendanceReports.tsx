@@ -322,9 +322,9 @@ export function AttendanceReports() {
       {/* Report selector */}
       <Tabs value={report} onValueChange={(v) => setReport(v as ReportKey)}>
         <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-          <TabsList className="inline-flex w-max gap-1 sm:grid sm:w-full sm:grid-cols-6">
+          <TabsList className="inline-flex h-auto w-max gap-1 rounded-full border border-border/60 bg-card p-1 shadow-card">
             {REPORTS.map((r) => (
-              <TabsTrigger key={r.key} value={r.key} className="flex items-center gap-1.5 px-3 whitespace-nowrap">
+              <TabsTrigger key={r.key} value={r.key} className="flex items-center gap-1.5 whitespace-nowrap px-4 py-2">
                 <r.icon className="h-4 w-4" />
                 <span className="text-xs sm:text-sm">{r.short}</span>
               </TabsTrigger>
@@ -342,30 +342,30 @@ export function AttendanceReports() {
           <>
             <div className="flex items-end gap-1.5">
               <div className="space-y-1">
-                <Label className="text-[10px] uppercase text-muted-foreground">From</Label>
+                <Label className="text-xs font-medium text-muted-foreground">From</Label>
                 <Input type="date" value={filters.from} max={filters.to} onChange={(e) => set({ from: e.target.value })} className="h-9 w-[9.5rem]" aria-label="From date" />
               </div>
               <div className="space-y-1">
-                <Label className="text-[10px] uppercase text-muted-foreground">To</Label>
+                <Label className="text-xs font-medium text-muted-foreground">To</Label>
                 <Input type="date" value={filters.to} min={filters.from} onChange={(e) => set({ to: e.target.value })} className="h-9 w-[9.5rem]" aria-label="To date" />
               </div>
             </div>
             <Select value={filters.outletId} onValueChange={(v) => set({ outletId: v })}>
-              <SelectTrigger className="h-9 w-[9.5rem]" aria-label="Outlet"><SelectValue placeholder="Outlet" /></SelectTrigger>
+              <SelectTrigger className="rounded-full h-9 w-[9.5rem]" aria-label="Outlet"><SelectValue placeholder="Outlet" /></SelectTrigger>
               <SelectContent className="bg-popover">
                 <SelectItem value="all">All branches</SelectItem>
                 {outlets.map((o) => <SelectItem key={o.id} value={o.id}>{o.name}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={filters.departmentId} onValueChange={(v) => set({ departmentId: v })}>
-              <SelectTrigger className="h-9 w-[9.5rem]" aria-label="Department"><SelectValue placeholder="Department" /></SelectTrigger>
+              <SelectTrigger className="rounded-full h-9 w-[9.5rem]" aria-label="Department"><SelectValue placeholder="Department" /></SelectTrigger>
               <SelectContent className="bg-popover">
                 <SelectItem value="all">All departments</SelectItem>
                 {departments.map((d) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={filters.staffId} onValueChange={(v) => set({ staffId: v })}>
-              <SelectTrigger className="h-9 w-[10rem]" aria-label="Staff"><SelectValue placeholder="Staff" /></SelectTrigger>
+              <SelectTrigger className="rounded-full h-9 w-[10rem]" aria-label="Staff"><SelectValue placeholder="Staff" /></SelectTrigger>
               <SelectContent className="bg-popover">
                 <SelectItem value="all">All staff</SelectItem>
                 {staffList.map((s) => <SelectItem key={s.id} value={s.id}>{s.full_name}</SelectItem>)}
@@ -386,8 +386,8 @@ export function AttendanceReports() {
       />
 
       {view.legend && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-          <span className="font-medium text-foreground">Legend:</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-border/60 bg-card px-4 py-2 text-xs text-muted-foreground shadow-card">
+          <span className="font-semibold text-foreground">Legend</span>
           <span className="inline-flex items-center gap-1"><MarkBadge mark="P" /> Present</span>
           <span className="inline-flex items-center gap-1"><MarkBadge mark="HD" /> Half day</span>
           <span className="inline-flex items-center gap-1"><MarkBadge mark="L" /> Leave</span>

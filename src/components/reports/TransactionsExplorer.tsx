@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { HeroKpi, KpiCard, compactINR } from '@/components/dashboards/Kpi';
+import { ListOrdered } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toAmount } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -129,9 +131,9 @@ export function TransactionsExplorer() {
         <CardContent className="pt-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="space-y-1">
-              <Label className="text-xs">Staff</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Staff</Label>
               <Select value={selectedStaffId} onValueChange={setSelectedStaffId}>
-                <SelectTrigger><SelectValue placeholder="All Staff" /></SelectTrigger>
+                <SelectTrigger className="rounded-full"><SelectValue placeholder="All Staff" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Staff</SelectItem>
                   {staff.map(s => <SelectItem key={s.id} value={s.id}>{s.full_name}</SelectItem>)}
@@ -139,9 +141,9 @@ export function TransactionsExplorer() {
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Type</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Type</Label>
               <Select value={selectedType} onValueChange={v => setSelectedType(v as TxnType)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="rounded-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Types</SelectItem>
                   <SelectItem value="advance">Advances</SelectItem>
@@ -152,9 +154,9 @@ export function TransactionsExplorer() {
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Period</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Period</Label>
               <Select value={datePreset} onValueChange={v => setDatePreset(v as DatePreset)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="rounded-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="last7">Last 7 days</SelectItem>
                   <SelectItem value="last30">Last 30 days</SelectItem>
@@ -185,10 +187,10 @@ export function TransactionsExplorer() {
       </Card>
 
       {/* Summary */}
-      <div className="grid grid-cols-3 gap-3">
-        <Card><CardHeader className="pb-2 p-3"><p className="text-xs text-muted-foreground">Total Debits</p><p className="text-lg font-bold"><Amount value={totals.totalDebit} className="text-foreground" /></p></CardHeader></Card>
-        <Card><CardHeader className="pb-2 p-3"><p className="text-xs text-muted-foreground">Total Credits</p><p className="text-lg font-bold"><Amount value={totals.totalCredit} className="text-foreground" /></p></CardHeader></Card>
-        <Card><CardHeader className="pb-2 p-3"><p className="text-xs text-muted-foreground">Entries</p><p className="text-lg font-bold">{totals.count}</p></CardHeader></Card>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        <HeroKpi className="col-span-2 lg:col-span-1" icon={ArrowDownLeft} label="Total debits" value={compactINR(totals.totalDebit)} chip={`${totals.count} entr${totals.count === 1 ? 'y' : 'ies'}`} />
+        <KpiCard icon={ArrowUpRight} label="Total credits" value={compactINR(totals.totalCredit)} chip="money in" />
+        <KpiCard icon={ListOrdered} label="Entries" value={totals.count} chip="in this period" chipTone="blue" />
       </div>
 
       {/* Transactions List */}

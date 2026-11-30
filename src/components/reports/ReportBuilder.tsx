@@ -254,20 +254,20 @@ export function ReportBuilder() {
           {/* Source + date range */}
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label className="text-xs">Data source</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Data source</Label>
               <Select value={source ?? undefined} onValueChange={(v) => applySource(v as SourceKey)}>
-                <SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger>
+                <SelectTrigger className="rounded-full"><SelectValue placeholder="Select source" /></SelectTrigger>
                 <SelectContent className="bg-popover">
                   {allowedSources.map((s) => <SelectItem key={s.key} value={s.key}>{s.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">From{sourceDef?.dateGranularity === 'month' ? ' (month)' : ''}</Label>
+              <Label className="text-xs font-medium text-muted-foreground">From{sourceDef?.dateGranularity === 'month' ? ' (month)' : ''}</Label>
               <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">To</Label>
+              <Label className="text-xs font-medium text-muted-foreground">To</Label>
               <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
             </div>
           </div>
@@ -275,9 +275,9 @@ export function ReportBuilder() {
           {/* Dimension filters */}
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label className="text-xs">Staff</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Staff</Label>
               <Select value={staffId} onValueChange={setStaffId}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="rounded-full"><SelectValue /></SelectTrigger>
                 <SelectContent className="bg-popover max-h-72">
                   <SelectItem value={ALL}>All staff</SelectItem>
                   {options.staff.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
@@ -285,9 +285,9 @@ export function ReportBuilder() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Department</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Department</Label>
               <Select value={department} onValueChange={setDepartment}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="rounded-full"><SelectValue /></SelectTrigger>
                 <SelectContent className="bg-popover">
                   <SelectItem value={ALL}>All departments</SelectItem>
                   {options.departments.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
@@ -295,9 +295,9 @@ export function ReportBuilder() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Outlet</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Outlet</Label>
               <Select value={branch} onValueChange={setBranch}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="rounded-full"><SelectValue /></SelectTrigger>
                 <SelectContent className="bg-popover">
                   <SelectItem value={ALL}>All branches</SelectItem>
                   {options.branches.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
@@ -309,7 +309,7 @@ export function ReportBuilder() {
           {/* Columns */}
           {sourceDef && (
             <div className="space-y-1.5">
-              <Label className="text-xs">Columns</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Columns</Label>
               <div className="flex flex-wrap gap-x-4 gap-y-2 rounded-lg border p-3">
                 {sourceDef.fields.map((f) => (
                   <label key={f.key} className="flex items-center gap-1.5 text-sm cursor-pointer">
@@ -324,9 +324,9 @@ export function ReportBuilder() {
           {/* Group + sort */}
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label className="text-xs">Group by</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Group by</Label>
               <Select value={groupBy} onValueChange={setGroupBy}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="rounded-full"><SelectValue /></SelectTrigger>
                 <SelectContent className="bg-popover">
                   <SelectItem value={NONE}>No grouping</SelectItem>
                   {sourceDef?.fields.filter((f) => enabled.has(f.key)).map((f) => <SelectItem key={f.key} value={f.key}>{f.label}</SelectItem>)}
@@ -334,9 +334,9 @@ export function ReportBuilder() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Sort by</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Sort by</Label>
               <Select value={sortField} onValueChange={setSortField}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="rounded-full"><SelectValue /></SelectTrigger>
                 <SelectContent className="bg-popover">
                   <SelectItem value={NONE}>No sort</SelectItem>
                   {sourceDef?.fields.filter((f) => enabled.has(f.key)).map((f) => <SelectItem key={f.key} value={f.key}>{f.label}</SelectItem>)}
@@ -345,9 +345,9 @@ export function ReportBuilder() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Direction</Label>
+              <Label className="text-xs font-medium text-muted-foreground">Direction</Label>
               <Select value={sortDir} onValueChange={(v) => setSortDir(v as 'asc' | 'desc')} disabled={sortField === NONE}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="rounded-full"><SelectValue /></SelectTrigger>
                 <SelectContent className="bg-popover">
                   <SelectItem value="asc">Ascending</SelectItem>
                   <SelectItem value="desc">Descending</SelectItem>
