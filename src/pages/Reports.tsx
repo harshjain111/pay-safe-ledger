@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -57,6 +57,7 @@ export default function Reports() {
   const canSeeSalaryReports = canViewSalaries;
 
   const [activeReport, setActiveReport] = useState<ReportType>('advances');
+  const reportTop = useRef<HTMLDivElement>(null);
   const [staff, setStaff] = useState<Staff[]>([]);
   const [selectedStaffId, setSelectedStaffId] = useState('all');
   const [selectedMonth, setSelectedMonth] = useState(format(new Date(), 'yyyy-MM'));
@@ -226,7 +227,11 @@ export default function Reports() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setActiveReport(r.value)}
+                onClick={() => {
+                  setActiveReport(r.value);
+                  // Bring the report into view: on a laptop it opens below the tile grid.
+                  requestAnimationFrame(() => reportTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+                }}
                 className={cn(
                   'group flex items-start gap-3 rounded-2xl border p-4 text-left shadow-card transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   active ? 'hero-card border-transparent' : 'border-border/60 bg-card hover:-translate-y-0.5 hover:shadow-card-hover',
@@ -251,6 +256,8 @@ export default function Reports() {
             );
           })}
         </div>
+
+        <div ref={reportTop} className="scroll-mt-20" />
 
         {/* Filters for legacy reports */}
         {needsFilters && (
