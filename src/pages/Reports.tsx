@@ -58,6 +58,13 @@ export default function Reports() {
 
   const [activeReport, setActiveReport] = useState<ReportType>('advances');
   const reportTop = useRef<HTMLDivElement>(null);
+  const userPicked = useRef(false);
+  // Bring a newly picked report into view: on a laptop it opens below the tiles.
+  useEffect(() => {
+    if (!userPicked.current) return;
+    const t = setTimeout(() => reportTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    return () => clearTimeout(t);
+  }, [activeReport]);
   const [staff, setStaff] = useState<Staff[]>([]);
   const [selectedStaffId, setSelectedStaffId] = useState('all');
   const [selectedMonth, setSelectedMonth] = useState(format(new Date(), 'yyyy-MM'));
@@ -227,11 +234,7 @@ export default function Reports() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => {
-                  setActiveReport(r.value);
-                  // Bring the report into view: on a laptop it opens below the tile grid.
-                  requestAnimationFrame(() => reportTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-                }}
+                onClick={() => { userPicked.current = true; setActiveReport(r.value); }}
                 className={cn(
                   'group flex items-start gap-3 rounded-2xl border p-4 text-left shadow-card transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   active ? 'hero-card border-transparent' : 'border-border/60 bg-card hover:-translate-y-0.5 hover:shadow-card-hover',
