@@ -210,10 +210,36 @@ export async function POST(request: Request): Promise<Response> {
   }
   const method = punchMethod(punch.verifyMode);
 
-  if (!punch.userId || !/^[A-Za-z0-9_. -]{1,64}$/.test(punch.userId)) {
+  if (!punch.userId) {
     // Face/finger not matched to any user on the terminal itself.
     log('no-user', { devId, time: punch.time, verifyMode: punch.verifyMode, body: body.slice(0, 400) });
     return reply(transId, requestCode, true);
+  }
+  if (!/^[A-Za-z0-9_. -]{1,64}$/.test(punch.userId)) {
+    // A User ID we cannot match safely (odd characters, too long). Never drop
+    // it silently — that is how "EDL 003"-style IDs went missing — keep it in
+    // the unmatched queue so it shows in Biometric Enrolment and raises an alert.
+    try {
+      const { error } = await db()
+        .from('device_unmatched_punches')
+        .upsert(
+          {
+            device_id: device.id,
+            organization_id: device.organization_id ?? null,
+            device_user_id: punch.userId.slice(0, 64),
+            ts: at.toISOString(),
+            verify_mode: punch.verifyMode ?? null,
+            raw: { inOut: punch.inOut ?? null, time: punch.time, odd_user_id: true },
+          },
+          { onConflict: 'device_id,device_user_id,ts', ignoreDuplicates: true },
+        );
+      if (error) throw error;
+      log('odd-user-id', { devId, userId: punch.userId.slice(0, 64), time: punch.time });
+      return reply(transId, requestCode, true);
+    } catch (e) {
+      log('punch-error', { devId, userId: punch.userId.slice(0, 64), time: punch.time, error: (e as Error).message });
+      return reply(transId, requestCode, false, 503, 'temporarily unavailable');
+    }
   }
 
   try {

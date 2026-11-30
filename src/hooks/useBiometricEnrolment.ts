@@ -78,13 +78,15 @@ export function useBiometricEnrolment() {
       const outletName = new Map<string, string>();
       for (const o of outletRes) outletName.set(o.id, o.name);
 
-      // Prefer the staff's GLOBAL enrolment (device_id null); fall back to any.
+      // One row per staff: an 'enrolled' row wins (a punch from a terminal
+      // marks the person enrolled on it); otherwise prefer the GLOBAL row
+      // (device_id null); otherwise any.
+      const rank = (e: { status: string; device_id: string | null }) =>
+        (e.status === 'enrolled' ? 2 : 0) + (e.device_id === null ? 1 : 0);
       const byStaff = new Map<string, (typeof enrolRes.data)[number]>();
       for (const e of enrolRes.data ?? []) {
         const existing = byStaff.get(e.staff_id);
-        if (!existing || (existing.device_id !== null && e.device_id === null)) {
-          byStaff.set(e.staff_id, e);
-        }
+        if (!existing || rank(e) > rank(existing)) byStaff.set(e.staff_id, e);
       }
 
       const rows: EnrolmentRow[] = (staffRes.data ?? []).map((s) => {

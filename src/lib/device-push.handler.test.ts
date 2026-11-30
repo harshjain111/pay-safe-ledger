@@ -114,6 +114,16 @@ describe('api/device-push', () => {
     })]);
   });
 
+  it('keeps a User ID with unexpected characters instead of dropping it', async () => {
+    state.staff = [];
+    const res = await push(PUNCH.replace('"userId":"1"', '"userId":"EDL/031"'));
+    expect(res.headers.get('response_code')).toBe('OK');
+    expect(state.rpcs).toHaveLength(0);
+    expect(state.upserts).toEqual([expect.objectContaining({
+      table: 'device_unmatched_punches', device_user_id: 'EDL/031',
+    })]);
+  });
+
   it('acknowledges an unmatched face (empty userId) without recording it', async () => {
     const res = await push('{"inOut":"IN","time":"20261009145935","userId":"","verifyMode":"Face"}');
     expect(res.headers.get('response_code')).toBe('OK');

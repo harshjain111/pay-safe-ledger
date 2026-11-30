@@ -108,7 +108,9 @@ export function NotificationBell() {
     setIsOpen(false);
 
     // Navigate based on reference type
-    if (notification.reference_type && notification.reference_id) {
+    if (notification.reference_type === 'biometric_device') {
+      navigate('/biometric-enrolment');
+    } else if (notification.reference_type && notification.reference_id) {
       switch (notification.reference_type) {
         case 'payment_request':
           navigate('/requests');
