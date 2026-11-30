@@ -123,7 +123,10 @@ const PT_FIELDS: RuleField[] = [
 
 export default function ProcessPayroll() {
   const navigate = useNavigate();
-  const { user, staffData, can } = useAuth();
+  const { user, staffData, can, isOwner } = useAuth();
+  // Salaries come from owner-only RPCs (assert_owner), so any other login
+  // computes every row at ₹0. Never let that be finalized.
+  const salariesHidden = !isOwner;
   const { data: org } = useOrganizationProfile();
 
   const [applied, setApplied] = useState<Filters | null>(null);
@@ -518,7 +521,9 @@ export default function ProcessPayroll() {
   // locked sheet is a decision someone made, still-computing is temporary, and
   // nothing selected is the one they can fix immediately.
   const finalizeBlockedReason =
-    lock
+    salariesHidden
+      ? 'Salaries are only available to the owner’s login, so this sheet shows ₹0 pay. Sign in as the owner to finalize payroll.'
+      : lock
       ? monthLabel + " is finalized and locked. De-finalize it from Finalized Payroll to make changes."
       : stillComputing
         ? 'Still working out this month’s pay. The button turns on when every row has a figure.'
@@ -560,7 +565,13 @@ export default function ProcessPayroll() {
 
       <PayrollSectionNav />
 
-      {applied && rows.length > 0 && (
+      {applied && rows.length > 0 && salariesHidden && (
+        <InlineNote>
+          <span className="font-medium text-warning">Pay figures are hidden from this login.</span> Salaries are only
+          available to the owner, so every amount below shows ₹0 and finalizing is turned off. Attendance days are correct.
+        </InlineNote>
+      )}
+      {applied && rows.length > 0 && !salariesHidden && (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <HeroKpi
             className="col-span-2 lg:col-span-1"
