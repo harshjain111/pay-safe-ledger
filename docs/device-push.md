@@ -36,6 +36,10 @@ sends the headers exactly. (The terminal also only offers Push Server IP/Port.)
 
 ## How punches become attendance
 
+Outlets without a day start are rebuilt daily by `rebuild_sessions_by_gap()`,
+which reads `punch_events` plus existing session ends, so a rebuild can no longer
+lose a punch, and skips days in `attendance_manual_days`.
+
 Milli Milli uses a fixed day start (`outlets.attendance_day_start_hour` = 8):
 one session per person per day, 08:00–08:00 IST, first punch → last punch, built
 from `punch_events` by `rebuild_sessions_from_punches()` on every punch and again
@@ -55,6 +59,21 @@ rules as `rebuild_sessions_by_gap`):
 | ≤ 12 h after the last punch | check-out (a later punch moves the check-out) |
 | before 10:00, session still open, ≤ 20 h | joins last night's session (night shifts) |
 | re-sent identical punch | ignored (`punch_events` is unique per device+time+person) |
+
+## Enrolment and alerts
+
+- Every punch from a terminal marks the person enrolled on it
+  (`trg_enrol_from_punch` on `punch_events`), so Biometric Enrolment follows
+  the device instead of being ticked by hand.
+- `check_device_health()` runs every 15 minutes (pg_cron `device-health`) and
+  notifies owners and admins in the app:
+  - no contact from a direct-push terminal for 4 hours, 11:00–24:00 IST (the
+    terminal only calls in when someone punches; daytime gaps are < 3 h), and
+    again when it is back;
+  - punches waiting in `device_unmatched_punches` for an ID nobody has (once
+    per ID per day until resolved).
+- A User ID with unexpected characters is kept in the unmatched queue, never
+  dropped.
 
 ## When something goes wrong
 
